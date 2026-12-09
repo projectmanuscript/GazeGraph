@@ -29,7 +29,6 @@ DOCX_P = ROOT / "grazegraph_new.docx"
 sys.path.insert(0, str(ROOT / "v9_pipeline"))
 import metrics_core_v9 as mc
 
-
 def rank_biserial(diffs: np.ndarray) -> float:
     d = np.asarray(diffs, dtype=float)
     d = d[~np.isnan(d)]
@@ -41,7 +40,6 @@ def rank_biserial(diffs: np.ndarray) -> float:
     w_neg = ranks[d < 0].sum()
     return float((w_pos - w_neg) / (w_pos + w_neg))
 
-
 def check_ci_integrity(df: pd.DataFrame, name: str, lo_hi_triplets: list):
     issues = []
     for m_c, l_c, h_c in lo_hi_triplets:
@@ -52,7 +50,6 @@ def check_ci_integrity(df: pd.DataFrame, name: str, lo_hi_triplets: list):
                     if lo > m + 1e-6 or hi < m - 1e-6 or lo > hi + 1e-6:
                         issues.append(f"{name}[row {idx}] {m_c}: lo={lo:.4f}, mean={m:.4f}, hi={hi:.4f}")
     return issues
-
 
 def main():
     report = {"passes": [], "warnings": [], "fails": []}
@@ -269,7 +266,6 @@ def main():
     out_j = V9 / "honest_truth_audit_report.json"
     out_j.write_text(json.dumps(report, indent=2))
     print(f"  Saved audit report -> {out_j.relative_to(ROOT)}")
-
 
 if __name__ == "__main__":
     main()

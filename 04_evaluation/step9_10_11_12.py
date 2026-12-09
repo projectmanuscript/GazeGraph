@@ -36,16 +36,13 @@ ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]
 BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def safe_logit(p):
     return sp_logit(np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6))
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -66,7 +63,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def sign_flip_p(diff, n_perm=10000, seed=BOOT_SEED):
     d = np.asarray(diff, dtype=float)
     d = d[~np.isnan(d)]
@@ -77,7 +73,6 @@ def sign_flip_p(diff, n_perm=10000, seed=BOOT_SEED):
     signs = rng.choice([-1.0, 1.0], size=(n_perm, len(d)))
     return float((1 + np.sum(np.abs((signs * d[None, :]).mean(axis=1)) >= obs)) / (1 + n_perm))
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -87,7 +82,6 @@ def opt_threshold(y, probs):
             best_ba, best_t = ba, float(t)
     return best_t
 
-
 def impute_and_scale(X_tr, X_te):
     Xtr, Xte = X_tr.astype(float).copy(), X_te.astype(float).copy()
     med = np.nanmedian(Xtr, axis=0)
@@ -96,7 +90,6 @@ def impute_and_scale(X_tr, X_te):
     ite = np.where(np.isnan(Xte)); Xte[ite] = np.take(med, ite[1])
     sc = StandardScaler()
     return sc.fit_transform(Xtr), sc.transform(Xte)
-
 
 def loso_l2_logreg(X, y, subs, window_idx, t_start_s, run_id, model_name, variant="v7_cpu",
                    c_grid=(0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0), pca_components=None, pca_slice=None):
@@ -157,7 +150,6 @@ def loso_l2_logreg(X, y, subs, window_idx, t_start_s, run_id, model_name, varian
                 "threshold": float(thr), "config_hash": f"C={best_c}",
             })
     return pd.DataFrame(sub_rows), pd.DataFrame(pred_rows)
-
 
 def run_step9_ablation_auroc(root: Path, df_v7: pd.DataFrame, out_dir: Path):
     print("\n" + "=" * 88)
@@ -226,7 +218,6 @@ def run_step9_ablation_auroc(root: Path, df_v7: pd.DataFrame, out_dir: Path):
         out_df = out_df.sort_values("delta_au", ascending=False).reset_index(drop=True)
         out_df.to_csv(out_dir / "step9_ablations_balacc_and_auroc.csv", index=False)
         print(out_df[["ablation", "bal_acc", "delta_ba", "p_holm_ba", "auroc", "delta_au", "p_holm_au"]].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
-
 
 def run_step10_fixed_late_fusion(df_v7: pd.DataFrame, npz: dict, out_dir: Path):
     print("\n" + "=" * 88)
@@ -326,7 +317,6 @@ def run_step10_fixed_late_fusion(df_v7: pd.DataFrame, npz: dict, out_dir: Path):
     print(sdf[["eeg_input", "cohort", "eeg_only_balacc", "fusion_balacc", "delta_fusion_minus_eeg", "p_wilcoxon", "fusion_auroc"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     return pd.DataFrame(all_pred_rows)
 
-
 def train_bp_mlp_loso(X_bp, y, subs, window_idx, t_start_s, seeds=(0, 1, 2, 3, 4)):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     uniq_subs = sorted(pd.unique(subs))
@@ -399,7 +389,6 @@ def train_bp_mlp_loso(X_bp, y, subs, window_idx, t_start_s, seeds=(0, 1, 2, 3, 4
                     "threshold": float(thr), "config_hash": "mlp64_do03",
                 })
     return pd.DataFrame(sub_seed_rows).groupby(["model", "subject"], as_index=False)[["bal_acc", "auroc"]].mean(), pd.DataFrame(pred_rows)
-
 
 def run_step11_and_step12(root: Path, npz: dict, out_dir: Path):
     print("\n" + "=" * 88)
@@ -529,7 +518,6 @@ def run_step11_and_step12(root: Path, npz: dict, out_dir: Path):
     pd.DataFrame(s12_rows).to_csv(out_dir / "step12_matched_capacity_baselines.csv", index=False)
     return pd.concat(all_preds, ignore_index=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -548,7 +536,6 @@ def main():
     new_preds = pd.concat([p for p in [pr10, pr11_12] if p is not None and not p.empty], ignore_index=True)
     new_preds.to_csv(out_v7 / "batch2_step10_11_12_predictions.csv", index=False)
     print(f"\n[PASS BATCH 2A] Saved {len(new_preds):,} new predictions -> {out_v7 / 'batch2_step10_11_12_predictions.csv'}")
-
 
 if __name__ == "__main__":
     main()

@@ -34,7 +34,6 @@ CMAP_NAVY = LinearSegmentedColormap.from_list(
     "midl_navy", ["#F8FAFC", "#DBEAFE", "#93C5FD", "#3B82F6", "#1D4ED8", "#003B6F"]
 )
 
-
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -56,7 +55,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
                         method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def detect_cols(df: pd.DataFrame):
     low = {c.lower(): c for c in df.columns}
     def pick(exact, subs):
@@ -76,7 +74,6 @@ def detect_cols(df: pd.DataFrame):
         "threshold": pick(["threshold", "inner_threshold", "thr", "tau"], ["thresh", "thr"]),
         "y_pred": pick(["y_pred", "y_pred_inner", "pred"], ["y_pred"]),
     }
-
 
 def compute_model_cm_stats(df: pd.DataFrame, cm: dict):
     mcol, scol, sdcol = cm["model"], cm["subject"], cm["seed"]
@@ -143,7 +140,6 @@ def compute_model_cm_stats(df: pd.DataFrame, cm: dict):
         }
     return stats
 
-
 def draw_cm_panel(ax, st: dict, title: str, show_sd=True, show_counts=True, show_ylabel=True, compact=False):
     mat, sd, cnt = st["norm_mean"], st["norm_sd"], st["counts_mean"]
     ax.imshow(mat, cmap=CMAP_NAVY, vmin=0.0, vmax=100.0, aspect="equal")
@@ -182,14 +178,12 @@ def draw_cm_panel(ax, st: dict, title: str, show_sd=True, show_counts=True, show
     for spine in ax.spines.values():
         spine.set_edgecolor("#CBD5E1"); spine.set_linewidth(0.8)
 
-
 def save_both(fig, pdf_path: Path):
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(str(pdf_path), bbox_inches="tight", pad_inches=0.05, facecolor="white")
     fig.savefig(str(pdf_path.with_suffix(".png")), dpi=300, bbox_inches="tight", pad_inches=0.05, facecolor="white")
     plt.close(fig)
     print(f"[PASS] Saved {pdf_path} & {pdf_path.with_suffix('.png').name}")
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -319,7 +313,6 @@ def main():
     print(f"[PASS] Saved {out_tab / 'table_confusion_metrics.csv'} & table_confusion_metrics.tex")
     print("\n=== SUMMARY OF PER-CLASS CONFUSION METRICS ===")
     print(tdf[["Model", "BalAcc_pct", "Sensitivity_Phone_pct", "Specificity_Video_pct"]].to_string(index=False))
-
 
 if __name__ == "__main__":
     main()

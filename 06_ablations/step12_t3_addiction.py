@@ -23,7 +23,6 @@ C_NAVY, C_AMBER = "#003B6F", "#D55E00"
 fmt_p = lambda p: "< 0.001" if p < 0.001 else f"{p:.3f}"
 fmt_p_tex = lambda p: "$< 0.001$" if p < 0.001 else f"{p:.3f}"
 
-
 def main():
     import midl_fixes as mf
 
@@ -157,7 +156,6 @@ def main():
         print("\n[PAPER DECISION] No T3 model survived full-pipeline permutation -> keep T3 as ONE sentence in main text; move Table + Fig. 8 to Appendix K.")
     else:
         print(f"\n[PAPER DECISION] Significant T3 model(s): {sig['Model'].tolist()} -> Eligible for Table 3.")
-
 
 if __name__ == "__main__":
     main()

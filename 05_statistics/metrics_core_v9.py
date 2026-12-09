@@ -19,7 +19,6 @@ BOOT_SEED = 2027
 N_BOOT = 10000
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v) -> str:
     s = str(v).strip().lower()
     if s.startswith("chb"):
@@ -27,11 +26,9 @@ def norm_sub(v) -> str:
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def safe_logit_from_prob(p: np.ndarray) -> np.ndarray:
     p_clip = np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6)
     return scipy_logit(p_clip)
-
 
 def ensure_standard_columns(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
@@ -55,7 +52,6 @@ def ensure_standard_columns(df: pd.DataFrame) -> pd.DataFrame:
     d["threshold"] = d["threshold"].astype(float)
     return d
 
-
 def bca_ci(vals, n_resamples: int = N_BOOT, seed: int = BOOT_SEED, conf: float = 0.95):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -74,7 +70,6 @@ def bca_ci(vals, n_resamples: int = N_BOOT, seed: int = BOOT_SEED, conf: float =
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def holm_adjust(pvals) -> np.ndarray:
     p = np.asarray(pvals, dtype=float)
@@ -95,7 +90,6 @@ def holm_adjust(pvals) -> np.ndarray:
     out[valid] = adj
     return out
 
-
 def opt_thr_scores(y: np.ndarray, scores: np.ndarray) -> float:
     y = np.asarray(y, dtype=int)
     s = np.asarray(scores, dtype=float)
@@ -106,7 +100,6 @@ def opt_thr_scores(y: np.ndarray, scores: np.ndarray) -> float:
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def compute_ece(y: np.ndarray, p: np.ndarray, n_bins: int = 10) -> float:
     y = np.asarray(y, dtype=float)
@@ -121,7 +114,6 @@ def compute_ece(y: np.ndarray, p: np.ndarray, n_bins: int = 10) -> float:
             ece += (m.sum() / n) * abs(float(y[m].mean()) - float(p[m].mean()))
     return float(ece)
 
-
 def fit_platt_slope_intercept(y: np.ndarray, logits: np.ndarray):
     y = np.asarray(y, dtype=int)
     x = np.clip(np.asarray(logits, dtype=float), -20.0, 20.0).reshape(-1, 1)
@@ -129,7 +121,6 @@ def fit_platt_slope_intercept(y: np.ndarray, logits: np.ndarray):
         return 1.0, 0.0
     clf = LogisticRegression(C=1e4, max_iter=500, solver="lbfgs").fit(x, y)
     return float(clf.coef_[0, 0]), float(clf.intercept_[0])
-
 
 def apply_causal_m3_pooling(df: pd.DataFrame, M: int = 3) -> pd.DataFrame:
     d = ensure_standard_columns(df).sort_values(["seed", "subject", "window_idx"]).reset_index(drop=True)
@@ -141,7 +132,6 @@ def apply_causal_m3_pooling(df: pd.DataFrame, M: int = 3) -> pd.DataFrame:
     d["logit"] = pooled_logits
     d["prob"] = expit(np.clip(pooled_logits, -20.0, 20.0))
     return d
-
 
 def score_predictions_canonical(df: pd.DataFrame, compute_r3: bool = True):
     """
@@ -215,7 +205,6 @@ def score_predictions_canonical(df: pd.DataFrame, compute_r3: bool = True):
         seed_sd_r2, seed_sd_r4 = 0.0, 0.0
     return per_sub, per_ss, dm, seed_sd_r2, seed_sd_r4
 
-
 def variance_split_3way(df: pd.DataFrame) -> dict:
     """LOCKED SINGLE 3-WAY VARIANCE DECOMPOSITION (Step 3): Subject / Seed / Window Residual."""
     dm = ensure_standard_columns(df)
@@ -260,7 +249,6 @@ def variance_split_3way(df: pd.DataFrame) -> dict:
     out["pooled_auroc_centred"] = float(np.mean(cen_aus))
     out["within_subj_auroc"] = float(np.mean(sub_aus))
     return out
-
 
 def tost_4category(diffs, sesoi: float, alpha: float = 0.05) -> dict:
     """LOCKED 4-CATEGORY EQUIVALENCE RULE (Step 12): Full - Variant."""

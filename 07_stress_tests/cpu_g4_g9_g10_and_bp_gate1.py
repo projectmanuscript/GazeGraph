@@ -36,12 +36,10 @@ ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]
 BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -62,7 +60,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -71,7 +68,6 @@ def opt_threshold(y, probs):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def fit_loso_fold(X_tr, y_tr, s_tr, c_grid=(0.01, 0.03, 0.1, 0.3, 1.0)):
     Xtr = X_tr.astype(float).copy()
@@ -98,13 +94,11 @@ def fit_loso_fold(X_tr, y_tr, s_tr, c_grid=(0.01, 0.03, 0.1, 0.3, 1.0)):
     clf_f = LogisticRegression(C=best_c, max_iter=600, class_weight="balanced", solver="lbfgs").fit(Xtr_s, y_tr)
     return clf_f, sc, med, thr, best_c
 
-
 def transform_eval(clf, sc, med, thr, X_te, y_te):
     Xte = X_te.astype(float).copy()
     ite = np.where(np.isnan(Xte)); Xte[ite] = np.take(med, ite[1])
     p = clf.predict_proba(sc.transform(Xte))[:, 1]
     return balanced_accuracy_score(y_te, (p >= thr).astype(int)) * 100.0, roc_auc_score(y_te, p), p
-
 
 def run_bp_gate1(bp_3d, y, subs, ch_act, out_dir: Path):
     print("=" * 88)
@@ -193,7 +187,6 @@ def run_bp_gate1(bp_3d, y, subs, ch_act, out_dir: Path):
     print(f"  [GATE 1 BP CHECK] D1 = {d1_val:.2f}% -> {'PASS (in [45, 55]%)' if 45.0 <= d1_val <= 55.0 else 'ALERT!'}")
     return fold_models, d0_ba, d0_au
 
-
 def run_g4_order_controls(X_bp, X_et_clean, y, subs, out_dir: Path):
     print("\n" + "=" * 88)
     print(" G4: ORDER CONTROLS -- PHONE (1ST vs 2ND HALF) & VIDEO (1ST vs 2ND HALF), EXPECTED ~50%")
@@ -225,7 +218,6 @@ def run_g4_order_controls(X_bp, X_et_clean, y, subs, out_dir: Path):
     odf = pd.DataFrame(rows)
     odf.to_csv(out_dir / "g4_order_controls_bp_and_et.csv", index=False)
     print(odf[["model", "block_order_test", "bal_acc", "ba_lo", "ba_hi", "auroc"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"))
-
 
 def run_g7_app_transfer_bp(root: Path, X_bp, y, subs, d0_ba: dict, d0_au: dict, out_dir: Path):
     print("\n" + "=" * 88)
@@ -291,7 +283,6 @@ def run_g7_app_transfer_bp(root: Path, X_bp, y, subs, d0_ba: dict, d0_au: dict, 
     gdf.to_csv(out_dir / "g7_app_transfer_bandpower.csv", index=False)
     print(gdf[["regime", "bal_acc", "ba_lo", "ba_hi", "auroc", "delta_vs_canonical_28sub"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 
-
 def run_g9_block_perm_bp(X_bp, y, subs, d0_ba: dict, d0_au: dict, out_dir: Path, n_perms=100):
     print("\n" + "=" * 88)
     print(f" G9: BLOCK-PERMUTATION NULL (BAND POWER + LR, {n_perms}x -- SWAP RANDOM HALF OF SUBJECTS)")
@@ -340,7 +331,6 @@ def run_g9_block_perm_bp(X_bp, y, subs, d0_ba: dict, d0_au: dict, out_dir: Path,
     print(f"  [G9 BP 100x] Obs BalAcc={obs_ba:.2f}% vs Null={res['null_bal_acc_mean']:.2f}% +/- {res['null_bal_acc_sd']:.2f}% (95th={res['null_bal_acc_95pct']:.2f}%, p={p_ba:.4f})")
     print(f"               Obs AUROC ={obs_au:.4f} vs Null={res['null_auroc_mean']:.4f} +/- {res['null_auroc_sd']:.4f} (p={p_au:.4f})")
 
-
 def run_g10_random_vs_loso_bp(X_bp, y, subs, d0_ba: dict, d0_au: dict, out_dir: Path):
     print("\n" + "=" * 88)
     print(" G10: WINDOW-WISE RANDOM 5-FOLD SPLIT VS STRICT LOSO (BAND POWER + LR, 5 SEEDS)")
@@ -376,7 +366,6 @@ def run_g10_random_vs_loso_bp(X_bp, y, subs, d0_ba: dict, d0_au: dict, out_dir: 
     print(f"  [G10 BP] Random Split: BalAcc={res['random_split_bal_acc_mean']:.2f}% +/- {res['random_split_bal_acc_sd']:.2f}% (AUROC={res['random_split_auroc_mean']:.4f})")
     print(f"           Strict LOSO : BalAcc={loso_ba:.2f}% (AUROC={loso_au:.4f}) -> Inflation: +{res['inflation_bal_acc_pp']:.2f} pp BalAcc")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -409,7 +398,6 @@ def main():
     run_g9_block_perm_bp(X_bp, y, subs, d0_ba, d0_au, out_v7 / "g9_block_perm", n_perms=100)
     run_g10_random_vs_loso_bp(X_bp, y, subs, d0_ba, d0_au, out_v7 / "g10_random_vs_loso")
     print("\n[ALL PASS] Module 07 (BP GATE 1 + G4 + G7 + G9 100x + G10) finished cleanly!")
-
 
 if __name__ == "__main__":
     main()

@@ -29,14 +29,12 @@ TAB = V9 / "tables"
 sys.path.insert(0, str(ROOT / "v9_pipeline"))
 import metrics_core_v9 as mc
 
-
 def paired_stats(a: pd.Series, b: pd.Series):
     ci = a.index.intersection(b.index)
     diff = (a.loc[ci] - b.loc[ci]).values
     m, lo, hi = mc.bca_ci(diff)
     p = float(wilcoxon(diff).pvalue) if np.any(diff != 0) else 1.0
     return m, lo, hi, p, int(np.sum(diff > 0)), len(ci)
-
 
 def main():
     print("-" * 72)
@@ -86,7 +84,6 @@ def main():
         if psm is None: continue
         vals = psm["R4"].values
         print(f"  {lbl:28s} | Mean={vals.mean():5.2f}% | SD={vals.std(ddof=1):5.2f} pp | Min={vals.min():5.2f}% | P10={np.percentile(vals,10):5.2f}% | P25={np.percentile(vals,25):5.2f}%")
-
 
 if __name__ == "__main__":
     main()

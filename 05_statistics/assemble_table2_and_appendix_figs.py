@@ -19,7 +19,6 @@ from scipy.stats import bootstrap
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 C_GG, C_BP, C_TEAL = "#003B6F", "#D55E00", "#009E73"
 
-
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -37,7 +36,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return float(np.mean(arr)), float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def pull_from_t1(csv_p: Path, kw_list):
     if not csv_p.exists():
         return np.nan, np.nan, np.nan
@@ -48,7 +46,6 @@ def pull_from_t1(csv_p: Path, kw_list):
             r = m.iloc[0]
             return float(r["bal_acc_mean"]), float(r["bal_acc_lo"]), float(r["bal_acc_hi"])
     return np.nan, np.nan, np.nan
-
 
 def pull_from_shard_dir(folder: Path):
     if not folder.exists():
@@ -63,7 +60,6 @@ def pull_from_shard_dir(folder: Path):
     if np.nanmax(ps) <= 1.05:
         ps = ps * 100.0
     return bca_ci(ps)
-
 
 def assemble_table2_and_forest(root: Path):
     t1_ref = root / "paper_t1" / "table1.csv"
@@ -162,7 +158,6 @@ def assemble_table2_and_forest(root: Path):
     plt.close(fig)
     print(f"[PASS] Step 16: Table 2 & Control Forest Plot saved in {root / 'paper_final'}")
 
-
 def build_appendix_f_leakage_fig(root: Path):
     lk_dir = root / "runs" / "checkpoints_v6" / "shards_wave2" / "leakage"
     if not lk_dir.exists():
@@ -201,7 +196,6 @@ def build_appendix_f_leakage_fig(root: Path):
     plt.close(fig)
     print(f"[PASS] Appendix F Leakage Figure ({len(rdf)} runs) saved.")
 
-
 def build_appendix_g_qc_dashboard(root: Path, qc_csv: Path):
     if not qc_csv or not qc_csv.exists():
         print("[SKIP] Appendix G: Pass --qc-csv to generate new QC dashboard figure.")
@@ -234,7 +228,6 @@ def build_appendix_g_qc_dashboard(root: Path, qc_csv: Path):
     fig.savefig(str(out_fig / "fig_appG_qc_dashboard.png"), dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
     print(f"[PASS] Appendix G New QC Dashboard saved.")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

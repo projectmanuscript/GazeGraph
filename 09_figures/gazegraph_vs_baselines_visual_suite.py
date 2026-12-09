@@ -57,7 +57,6 @@ SLATE_RGB = RGBColor(0x33, 0x41, 0x55)
 MUTED_RGB = RGBColor(0x47, 0x55, 0x69)
 DARK_RGB = RGBColor(0x0F, 0x17, 0x2A)
 
-
 def bca_ci(vals, n_resamples=5000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -79,12 +78,10 @@ def bca_ci(vals, n_resamples=5000, seed=42):
                         method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def fmt_p(p):
     if pd.isna(p):
         return "--"
     return "< 0.001" if float(p) < 0.001 else f"{float(p):.3f}"
-
 
 def save_both(fig, out_base: Path) -> Path:
     out_base.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +91,6 @@ def save_both(fig, out_base: Path) -> Path:
     plt.close(fig)
     print(f"  [PASS] {out_base.name}.pdf & .png (600 DPI)")
     return png_p
-
 
 def compute_all_tables(df: pd.DataFrame):
     df = df[~df["model"].astype(str).str.contains(r"m\s*=\s*6|\bm6\b", case=False, regex=True)].copy()
@@ -180,10 +176,8 @@ def compute_all_tables(df: pd.DataFrame):
 
     return df, per_sub, per_seed, piv_ba, sdf
 
-
-# ---
 # 10 PUBLICATION-GRADE VISUALIZATIONS (600 DPI + VECTOR PDF)
-# ---
+
 def plot_01_multimetric_forest(sdf: pd.DataFrame, out_dir: Path) -> Path:
     df = sdf.sort_values("bal_acc", ascending=True).reset_index(drop=True)
     y = np.arange(len(df))
@@ -213,7 +207,6 @@ def plot_01_multimetric_forest(sdf: pd.DataFrame, out_dir: Path) -> Path:
     fig.tight_layout(w_pad=0.6)
     return save_both(fig, out_dir / "01_multimetric_forest_3panel")
 
-
 def plot_02_paired_delta_forest(sdf: pd.DataFrame, out_dir: Path) -> Path:
     df = sdf[sdf["model"] != "GazeGraph"].sort_values("delta_ba", ascending=True).reset_index(drop=True)
     y = np.arange(len(df))
@@ -233,7 +226,6 @@ def plot_02_paired_delta_forest(sdf: pd.DataFrame, out_dir: Path) -> Path:
     ax.grid(axis="x", ls=":", alpha=0.45); ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
     fig.tight_layout()
     return save_both(fig, out_dir / "02_paired_delta_forest_vs_gazegraph")
-
 
 def plot_03_raincloud_distributions(per_sub: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     order = sdf.sort_values("bal_acc", ascending=True)["model"].tolist()
@@ -261,7 +253,6 @@ def plot_03_raincloud_distributions(per_sub: pd.DataFrame, sdf: pd.DataFrame, ou
     ax.grid(axis="x", ls=":", alpha=0.45); ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
     fig.tight_layout()
     return save_both(fig, out_dir / "03_raincloud_per_subject_distributions")
-
 
 def plot_04_critical_difference(piv_ba: pd.DataFrame, out_dir: Path) -> Path:
     clean = piv_ba.dropna()
@@ -297,7 +288,6 @@ def plot_04_critical_difference(piv_ba: pd.DataFrame, out_dir: Path) -> Path:
     fig.tight_layout()
     return save_both(fig, out_dir / "04_friedman_nemenyi_rank_cd")
 
-
 def plot_05_subject_heatmap(piv_ba: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     col_order = sdf.sort_values("bal_acc", ascending=False)["model"].tolist()
     row_order = piv_ba["GazeGraph"].sort_values(ascending=False).index.tolist() if "GazeGraph" in piv_ba.columns else piv_ba.mean(axis=1).sort_values(ascending=False).index.tolist()
@@ -318,7 +308,6 @@ def plot_05_subject_heatmap(piv_ba: pd.DataFrame, sdf: pd.DataFrame, out_dir: Pa
     ax.set_title("Per-Subject Balanced Accuracy Heatmap (S = 29 Subjects x All Models)", fontsize=8.6, fontweight="bold", color="#0F172A", pad=8)
     fig.tight_layout()
     return save_both(fig, out_dir / "05_per_subject_performance_heatmap")
-
 
 def plot_06_roc_and_pr(df: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     top_models = sdf.sort_values("bal_acc", ascending=False)["model"].head(6).tolist()
@@ -352,7 +341,6 @@ def plot_06_roc_and_pr(df: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Pa
     fig.tight_layout(w_pad=0.9)
     return save_both(fig, out_dir / "06_roc_and_pr_curves_2panel")
 
-
 def plot_07_calibration_and_brier(df: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     top_models = sdf.sort_values("bal_acc", ascending=False)["model"].head(5).tolist()
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.4, 3.2), gridspec_kw={"width_ratios": [1.1, 1.0]}, dpi=DPI_HD)
@@ -382,7 +370,6 @@ def plot_07_calibration_and_brier(df: pd.DataFrame, sdf: pd.DataFrame, out_dir: 
     ax2.grid(axis="x", ls=":", alpha=0.4); ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
     fig.tight_layout(w_pad=0.9)
     return save_both(fig, out_dir / "07_calibration_and_brier_score")
-
 
 def plot_08_sens_spec_iso(sdf: pd.DataFrame, out_dir: Path) -> Path:
     fig, ax = plt.subplots(figsize=(5.4, 4.4), dpi=DPI_HD)
@@ -415,7 +402,6 @@ def plot_08_sens_spec_iso(sdf: pd.DataFrame, out_dir: Path) -> Path:
     fig.tight_layout()
     return save_both(fig, out_dir / "08_sensitivity_vs_specificity_iso")
 
-
 def plot_09_head_to_head_grid(piv_ba: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     top4 = [m for m in sdf.sort_values("bal_acc", ascending=False)["model"].tolist() if m != "GazeGraph"][:4]
     fig, axes = plt.subplots(2, 2, figsize=(6.0, 5.5), dpi=DPI_HD)
@@ -436,7 +422,6 @@ def plot_09_head_to_head_grid(piv_ba: pd.DataFrame, sdf: pd.DataFrame, out_dir: 
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
     fig.tight_layout(h_pad=0.9, w_pad=0.8)
     return save_both(fig, out_dir / "09_head_to_head_top4_scatter_grid")
-
 
 def plot_10_seed_stability(per_seed: pd.DataFrame, sdf: pd.DataFrame, out_dir: Path) -> Path:
     order = sdf.sort_values("bal_acc", ascending=True)["model"].tolist()
@@ -460,7 +445,6 @@ def plot_10_seed_stability(per_seed: pd.DataFrame, sdf: pd.DataFrame, out_dir: P
     ax.grid(axis="x", ls=":", alpha=0.45); ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
     fig.tight_layout()
     return save_both(fig, out_dir / "10_cross_seed_stability")
-
 
 def build_word_compendium(sdf: pd.DataFrame, figs: list, out_docx: Path):
     doc = Document()
@@ -523,7 +507,6 @@ def build_word_compendium(sdf: pd.DataFrame, figs: list, out_docx: Path):
     doc.save(str(out_docx))
     print(f"\n[VERIFY PASS] Complete 600-DPI Visualization Compendium Word File -> {out_docx} ({out_docx.stat().st_size/1e6:.2f} MB)")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -571,7 +554,6 @@ def main():
         sdf, figs,
         r / "MIDL2027_FINAL_WORD_REPORT" / "GazeGraph_vs_All_Baselines_Complete_Visualizations_600DPI.docx",
     )
-
 
 if __name__ == "__main__":
     main()

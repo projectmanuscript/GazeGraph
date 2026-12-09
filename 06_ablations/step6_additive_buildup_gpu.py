@@ -46,16 +46,13 @@ BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 SEEDS3 = [0, 1, 2]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def clone_dict(d_in: dict) -> dict:
     return {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in d_in.items()}
-
 
 def set_gpu_det(seed: int):
     np.random.seed(seed)
@@ -68,7 +65,6 @@ def set_gpu_det(seed: int):
         torch.use_deterministic_algorithms(True, warn_only=True)
     except TypeError:
         pass
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -89,7 +85,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_thr_probs(y, p):
     y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -98,7 +93,6 @@ def opt_thr_probs(y, p):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -109,7 +103,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def score_df(df_v: pd.DataFrame):
     dm = df_v.copy()
@@ -145,7 +138,6 @@ def score_df(df_v: pd.DataFrame):
             vb = float(np.var(sc.groupby("subject")["logit"].mean().values, ddof=1))
             bshares.append(min(1.0, vb / vt))
     return per_s, float(np.mean(bshares)) if bshares else np.nan, ssd
-
 
 def run_stage(m10, ggc, d_in: dict, X_in: np.ndarray, reg, pos,
               stage_name: str, core_flag: str, out_dir: Path,
@@ -220,7 +212,6 @@ def run_stage(m10, ggc, d_in: dict, X_in: np.ndarray, reg, pos,
     print(f"  [DONE {stage_name:26s}] new={n_new:2d} | R1={ps['R1'].mean():5.2f}% | R2={ps['R2'].mean():5.2f}% (sd={ssd:.2f}) | R4={ps['R4'].mean():5.2f}% | AUROC={ps['AUROC'].mean():.4f} | BShare={bsh*100:.1f}% ({time.time()-t0:.0f}s)", flush=True)
     return df_full, ps, bsh, ssd
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -288,7 +279,6 @@ def main():
     df_sum.to_csv(out_dir / "step6_additive_buildup_marginal_summary.csv", index=False)
     print("\n" + "=" * 96 + "\n [PASS STEP 6 ADDITIVE SUMMARY]\n" + "=" * 96)
     print(df_sum.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 if __name__ == "__main__":
     main()

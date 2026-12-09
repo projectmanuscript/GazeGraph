@@ -48,19 +48,16 @@ SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 SEEDS3 = [0, 1, 2]
 REJECT_LABELS = {"eye blink", "muscle artifact", "heart beat", "line noise", "channel noise"}
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def load_backbone_module(root: Path):
     spec = importlib.util.spec_from_file_location("bb05", str(root / "scripts" / "05_and_07_rebuild_backbone.py"))
     bb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bb)
     return bb
-
 
 def extract_exact_backbone_features_from_raw(bb, raw_obj, bad_channels, seg,
                                              win_s: float = 10.0, step_s: float = 5.0, trim_s: float = 5.0):
@@ -143,7 +140,6 @@ def extract_exact_backbone_features_from_raw(bb, raw_obj, bad_channels, seg,
         node_mask,
         ch_names,
     )
-
 
 def _process_one_subject_worker(args_tuple):
     sub, root_str, out_dir_str, n_components = args_tuple
@@ -288,7 +284,6 @@ def _process_one_subject_worker(args_tuple):
     print(f"  [ICA-V2 DONE] {sub}: wins={len(y0)} | comp={n_comp} | rej@0.8={len(rej_08)} | rej@0.7={len(rej_07)}", flush=True)
     return rec
 
-
 def calibrate_exact_x_standardization(X_raw0: np.ndarray, X_orig: np.ndarray, nm: np.ndarray, subs: np.ndarray):
     mask_3d = np.broadcast_to(nm[:, None, :], X_raw0.shape[:3])
     candidates = {}
@@ -362,7 +357,6 @@ def calibrate_exact_x_standardization(X_raw0: np.ndarray, X_orig: np.ndarray, nm
 
     return best_mode, best_mae, best_corr, {k: {"mae": v[0], "corr": v[1]} for k, v in candidates.items()}, apply_std
 
-
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -381,7 +375,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
     d = np.asarray(diffs, dtype=float)
@@ -402,7 +395,6 @@ def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
         verdict = "Inconclusive"
     return {"mean": m, "lo95": lo95, "hi95": hi95, "p_two": p_two, "p_tost": p_tost, "verdict": verdict}
 
-
 def opt_thr_probs(y, p):
     y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -411,7 +403,6 @@ def opt_thr_probs(y, p):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -422,7 +413,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def score_df(df_v: pd.DataFrame):
     dm = df_v.copy()
@@ -457,7 +447,6 @@ def score_df(df_v: pd.DataFrame):
             vb = float(np.var(sc.groupby("subject")["logit"].mean().values, ddof=1))
             bshares.append(min(1.0, vb / vt))
     return per_s, float(np.mean(bshares)) if bshares else np.nan, ssd
-
 
 def run_linear_parity_baselines(d_orig, d_ica08, d_ica07, out_dir: Path):
     print("\n--- [LINEAR PARITY CHECK] BAND POWER + LR (ORIG vs 100%-PARITY ICA) ---", flush=True)
@@ -506,7 +495,6 @@ def run_linear_parity_baselines(d_orig, d_ica08, d_ica07, out_dir: Path):
     df_bp = pd.DataFrame(rows)
     df_bp.to_csv(out_dir / "ica_v2_parity_bandpower_lr_summary.csv", index=False)
     print(df_bp.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 def phase_build(root: Path, out_dir: Path, n_workers: int = 6):
     print("=" * 96 + "\n [PHASE BUILD] 100%-PARITY ICA CACHE + 0-REMOVED PARITY GATE\n" + "=" * 96, flush=True)
@@ -582,7 +570,6 @@ def phase_build(root: Path, out_dir: Path, n_workers: int = 6):
     run_linear_parity_baselines(d_orig, saved["thr08"], saved["thr07"], out_dir)
     print("[PASS PHASE BUILD]", flush=True)
 
-
 def set_gpu_det(seed: int):
     import torch
     np.random.seed(seed); torch.manual_seed(seed)
@@ -594,7 +581,6 @@ def set_gpu_det(seed: int):
         torch.use_deterministic_algorithms(True, warn_only=True)
     except TypeError:
         pass
-
 
 def run_gpu_variant(root: Path, out_dir: Path, vname: str, npz_path: Path, zero_gamma: bool = False):
     import torch
@@ -655,7 +641,6 @@ def run_gpu_variant(root: Path, out_dir: Path, vname: str, npz_path: Path, zero_
     ps, bsh, ssd = score_df(df_full)
     print(f"  [DONE {vname:24s}] R1={ps['R1'].mean():5.2f}% | R2={ps['R2'].mean():5.2f}% (sd={ssd:.2f}) | R4={ps['R4'].mean():5.2f}% | AUROC={ps['AUROC'].mean():.4f} | BShare={bsh*100:.1f}% ({time.time()-t0:.0f}s)", flush=True)
 
-
 def phase_summarize(root: Path, out_dir: Path):
     print("\n" + "=" * 96 + "\n [SUMMARIZE] 100%-PARITY WITHIN-BATCH ICA SUMMARY TABLE\n" + "=" * 96)
     ref_csv = root / "runs" / "v7" / "phase2_group_ablations" / "batch_full_ref_predictions.csv"
@@ -687,7 +672,6 @@ def phase_summarize(root: Path, out_dir: Path):
     df_sum.to_csv(out_dir / "ica_v2_parity_within_batch_summary.csv", index=False)
     print(df_sum.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -710,7 +694,6 @@ def main():
         print("[DONE PHASE gpu1]", flush=True)
     elif args.phase == "summarize":
         phase_summarize(r, out_dir)
-
 
 if __name__ == "__main__":
     main()

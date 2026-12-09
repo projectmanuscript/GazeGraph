@@ -36,12 +36,10 @@ sys.path.insert(0, str(ROOT / "v7_pipeline"))
 BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -62,7 +60,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -72,12 +69,10 @@ def opt_threshold(y, probs):
             best_ba, best_t = ba, float(t)
     return best_t
 
-
 def import_m10(root: Path):
     spec = importlib.util.spec_from_file_location("m10", str(root / "v7_pipeline" / "10_gpu_g1_g2_g3_and_gate1.py"))
     m10 = importlib.util.module_from_spec(spec); spec.loader.exec_module(m10)
     return m10
-
 
 def train_eval_fold_indices(data_d, X_inv, idx_tr, idx_te, reg, pos, sd: int, epochs: int = 18, M_temporal: int = 3):
     import gazegraph_superior_core as ggc
@@ -103,7 +98,6 @@ def train_eval_fold_indices(data_d, X_inv, idx_tr, idx_te, reg, pos, sd: int, ep
     if reg.device.type == "cuda":
         torch.cuda.empty_cache()
     return te_probs, te_lg_cal, tau
-
 
 def run_g4_gazegraph(data_orig: dict, reg, pos, out_root: Path, epochs: int = 18):
     import gazegraph_superior_core as ggc
@@ -149,7 +143,6 @@ def run_g4_gazegraph(data_orig: dict, reg, pos, out_root: Path, epochs: int = 18
                      "bal_acc": bm, "ba_lo": blo, "ba_hi": bhi, "auroc": am, "au_lo": alo, "au_hi": ahi})
         print(f"  [G4 GazeGraph] {blk_lbl:22s} | BalAcc={bm:5.2f}% [{blo:5.2f}, {bhi:5.2f}] | AUROC={am:.3f}", flush=True)
     pd.DataFrame(rows).to_csv(out_dir / "g4_order_controls_gazegraph.csv", index=False)
-
 
 def run_g5_ica_gazegraph(root: Path, data_orig: dict, reg, pos, out_root: Path, seeds: list, epochs: int = 18):
     import gazegraph_superior_core as ggc
@@ -240,7 +233,6 @@ def run_g5_ica_gazegraph(root: Path, data_orig: dict, reg, pos, out_root: Path, 
     sdf.to_csv(out_dir / "g5_gate3_gazegraph_ica_summary.csv", index=False)
     print("\n--- G5 (GATE 3 -- GAZEGRAPH ON ICA_V1) SUMMARY ---")
     print(sdf[["variant", "bal_acc", "delta_ba_vs_orig", "dba_lo", "dba_hi", "p_wilcoxon_ba", "auroc", "delta_au_vs_orig"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 def run_g7_g9_g10_gazegraph(root: Path, data_orig: dict, reg, pos, out_root: Path, seeds: list, epochs: int = 18):
     import gazegraph_superior_core as ggc
@@ -346,7 +338,6 @@ def run_g7_g9_g10_gazegraph(root: Path, data_orig: dict, reg, pos, out_root: Pat
     (g10_dir / "g10_random_vs_loso_gazegraph.json").write_text(json.dumps(res10, indent=2))
     print(f"  [G10 GazeGraph] Random Split={res10['random_split_bal_acc']:.2f}% (AUROC={res10['random_split_auroc']:.4f}) vs LOSO 80.15% -> +{res10['inflation_bal_acc_pp']:.2f} pp", flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -371,7 +362,6 @@ def main():
         if t == "g4": run_g4_gazegraph(data_orig, reg, pos, out_root, epochs=args.epochs)
         elif t == "g5": run_g5_ica_gazegraph(r, data_orig, reg, pos, out_root, seeds=seeds, epochs=args.epochs)
         elif t == "g7_g9_g10": run_g7_g9_g10_gazegraph(r, data_orig, reg, pos, out_root, seeds=seeds, epochs=args.epochs)
-
 
 if __name__ == "__main__":
     main()

@@ -26,7 +26,6 @@ warnings.filterwarnings("ignore")
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 BOOT_SEED = 2027
 
-
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -45,7 +44,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def tost_paired(diffs, sesoi: float, alpha: float = 0.05):
     """Non-parametric paired TOST (Wilcoxon + 90% BCa CI) -> Helps / Hurts / Equivalent / Inconclusive."""
@@ -68,7 +66,6 @@ def tost_paired(diffs, sesoi: float, alpha: float = 0.05):
     return {"mean": m, "ci95_lo": lo95, "ci95_hi": hi95, "ci90_lo": lo90, "ci90_hi": hi90,
             "p_two": p_two, "p_tost": p_tost, "verdict": verdict}
 
-
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
     if len(np.unique(y)) < 2:
@@ -80,7 +77,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def add_causal_m3_pooling(df_model: pd.DataFrame) -> pd.DataFrame:
     """3-window causal logit pooling strictly within each (seed, subject, block) -- NEVER crossing switch."""
@@ -96,7 +92,6 @@ def add_causal_m3_pooling(df_model: pd.DataFrame) -> pd.DataFrame:
             tr_i, te_i = gs.index[gs["subject"] != ts], gs.index[gs["subject"] == ts]
             out.loc[te_i, "thr_m3"] = opt_thr_scores(gs.loc[tr_i, "y_true"].values, gs.loc[tr_i, "prob_m3"].values)
     return out
-
 
 def prep_r4_columns(dm: pd.DataFrame) -> pd.DataFrame:
     dm = dm.copy()
@@ -134,7 +129,6 @@ def prep_r4_columns(dm: pd.DataFrame) -> pd.DataFrame:
             dm.loc[te_i, "p_r4"] = pl4.predict_proba(z_te.reshape(-1, 1))[:, 1]
             dm.loc[te_i, "r4_online_thr"] = dm.loc[te_i, "r4_thr"].values
     return dm
-
 
 def run_prevalence_sensitivity(dm_r4: pd.DataFrame, model_name: str, prevs=(0.10, 0.25, 0.50, 0.67, 0.90), n_draws=20):
     rng = np.random.default_rng(BOOT_SEED)
@@ -179,7 +173,6 @@ def run_prevalence_sensitivity(dm_r4: pd.DataFrame, model_name: str, prevs=(0.10
             rows.append({"model": model_name, "phone_prevalence": pv, "rule": rk, "bal_acc": m, "ba_lo": lo, "ba_hi": hi})
     return pd.DataFrame(rows)
 
-
 def run_online_r4_evaluation(dm_r4: pd.DataFrame, model_name: str):
     subs, seeds = sorted(dm_r4["subject"].unique()), sorted(dm_r4["seed"].unique())
     per_s_full, per_s_p1, per_s_p2, per_s_v = [], [], [], []
@@ -207,7 +200,6 @@ def run_online_r4_evaluation(dm_r4: pd.DataFrame, model_name: str):
             "phone_0_5m_recall": bca_ci(per_s_p1)[0], "phone_5_10m_recall": bca_ci(per_s_p2)[0],
             "video_10_15m_specificity": bca_ci(per_s_v)[0]}
 
-
 def compute_3way_variance_split(dm: pd.DataFrame, model_name: str):
     out = []
     for cls_v, cls_n in [(1, "phone"), (0, "video")]:
@@ -224,7 +216,6 @@ def compute_3way_variance_split(dm: pd.DataFrame, model_name: str):
                     "pct_var_seed": 100.0 * ss_seed / ss_tot,
                     "pct_var_window_resid": 100.0 * ss_win / ss_tot})
     return out
-
 
 def run_phase1_suite(root: Path, canonical_variant: str = "g1_canonical_rerun"):
     v7 = root / "runs" / "v7"
@@ -363,7 +354,6 @@ def run_phase1_suite(root: Path, canonical_variant: str = "g1_canonical_rerun"):
         print(df_v3.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
 
     print(f"\n[PASS PHASE 1] Saved all tables -> {out_dir}")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

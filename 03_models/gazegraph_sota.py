@@ -40,7 +40,6 @@ def build_anatomical_priors(ch_names: list[str], device: torch.device):
     pos_arr = np.where(norm > 1e-6, pos_arr / norm, pos_arr)
     return torch.tensor(region_idx, dtype=torch.long, device=device), torch.tensor(pos_arr, dtype=torch.float32, device=device)
 
-
 class GradReverse(torch.autograd.Function):
     """Gradient Reversal Layer (Ganin et al., 2016; Eq. 10)."""
     @staticmethod
@@ -51,7 +50,6 @@ class GradReverse(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad_output: torch.Tensor):
         return -ctx.lam * grad_output, None
-
 
 def topk_symmetrize_and_normalize(A: torch.Tensor, k_ratio: float = 0.25, node_mask: torch.Tensor = None) -> torch.Tensor:
     B, N, _ = A.shape
@@ -72,7 +70,6 @@ def topk_symmetrize_and_normalize(A: torch.Tensor, k_ratio: float = 0.25, node_m
     row_sum = sparse_A.sum(dim=-1, keepdim=True) + 1e-6
     return sparse_A / row_sum
 
-
 def window_joint_band_spatial_norm(x: torch.Tensor, node_mask: torch.Tensor) -> torch.Tensor:
     """
     First-Principles Single-Window Normalization:
@@ -92,7 +89,6 @@ def window_joint_band_spatial_norm(x: torch.Tensor, node_mask: torch.Tensor) -> 
     z_sp = ((x - mean_sp) / std_sp) * mask_f
 
     return torch.cat([z_joint, z_sp], dim=-1)
-
 
 class BandGraphLayer(nn.Module):
     def __init__(self, d: int, n_nodes: int, heads: int = 4, d_emb: int = 12, dropout: float = 0.40):
@@ -145,7 +141,6 @@ class BandGraphLayer(nn.Module):
             h = h * node_mask.unsqueeze(-1).float()
         return h, A_tilde, A_learn, lam.detach()
 
-
 class CosineHypersphereHead(nn.Module):
     """Bias-Free L2-Normalized Cosine Classifier."""
     def __init__(self, in_dim: int, n_cls: int = 2, scale: float = 2.2):
@@ -157,7 +152,6 @@ class CosineHypersphereHead(nn.Module):
         x_norm = F.normalize(x, p=2, dim=-1)
         w_norm = F.normalize(self.weight, p=2, dim=-1)
         return self.scale * torch.matmul(x_norm, w_norm.T)
-
 
 class GazeGraphSOTA(nn.Module):
     """

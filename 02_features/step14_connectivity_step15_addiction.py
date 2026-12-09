@@ -34,12 +34,10 @@ BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 BAND_NAMES = ["delta", "theta", "alpha", "beta", "gamma"]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def mst_metrics_and_edges(mat: np.ndarray, valid_ch_mask: np.ndarray):
     good = np.where(valid_ch_mask)[0]
@@ -66,10 +64,8 @@ def mst_metrics_and_edges(mat: np.ndarray, valid_ch_mask: np.ndarray):
     edge_set = {tuple(sorted((int(good[u]), int(good[v])))) for u, v in G.edges()}
     return float(leaf_frac), float(diam), float(max_deg), float(tree_hier), edge_set
 
-
 def edge_jaccard(e1: set, e2: set):
     return np.nan if (not e1 or not e2) else float(len(e1 & e2)) / float(len(e1 | e2))
-
 
 def run_step14_connectivity(root: Path, out_dir: Path):
     print("=" * 88)
@@ -218,7 +214,6 @@ def run_step14_connectivity(root: Path, out_dir: Path):
     print("\n--- STEP 14 MST METRICS & EDGE OVERLAP ---")
     print(mdf[["band", "delta_leaf_frac", "p_leaf", "delta_diameter", "p_diam", "mst_overlap_phone_vs_video", "mst_overlap_phone_h1_vs_h2", "p_overlap_diff"]].to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
-
 def run_step15_addiction_delta_mae(root: Path, out_dir: Path, n_perms=1000):
     import midl_fixes as mf
     print("\n" + "=" * 88)
@@ -259,7 +254,6 @@ def run_step15_addiction_delta_mae(root: Path, out_dir: Path, n_perms=1000):
     rdf.to_csv(out_dir / "step15_addiction_sas_mppus_dmae.csv", index=False)
     print(rdf[["scale", "model", "loo_mean_mae", "model_mae", "delta_mae", "p_perm_dmae", "r2"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -268,7 +262,6 @@ def main():
     r = Path(args.root)
     run_step14_connectivity(r, r / "runs" / "v7" / "step14_connectivity")
     run_step15_addiction_delta_mae(r, r / "runs" / "v7" / "step15_addiction", n_perms=args.n_perms)
-
 
 if __name__ == "__main__":
     main()

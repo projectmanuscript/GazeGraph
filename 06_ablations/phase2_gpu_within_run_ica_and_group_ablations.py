@@ -42,16 +42,13 @@ sys.path.insert(0, str(ROOT / "v7_pipeline"))
 BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def clone_data_dict(d_in: dict) -> dict:
     return {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in d_in.items()}
-
 
 def set_gpu_determinism(seed: int):
     np.random.seed(seed)
@@ -64,7 +61,6 @@ def set_gpu_determinism(seed: int):
         torch.use_deterministic_algorithms(True, warn_only=True)
     except TypeError:
         pass
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     arr = np.asarray(vals, dtype=float)
@@ -84,7 +80,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
     d = np.asarray(diffs, dtype=float)
@@ -108,7 +103,6 @@ def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
         "p_two": p_two, "p_tost": p_tost, "verdict": verdict,
     }
 
-
 def opt_thr_probs(y, p):
     y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -117,7 +111,6 @@ def opt_thr_probs(y, p):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -128,7 +121,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def score_variant_full_metrics(df_v: pd.DataFrame):
     dm = df_v.copy()
@@ -165,7 +157,6 @@ def score_variant_full_metrics(df_v: pd.DataFrame):
             vb = float(np.var(sc.groupby("subject")["logit"].mean().values, ddof=1))
             bshares.append(min(1.0, vb / vt))
     return per_s, float(np.mean(bshares)) if bshares else np.nan, seed_sd_r2
-
 
 def run_single_variant_shards(m10, ggc, d_in: dict, X_inv: np.ndarray, reg, pos,
                               variant_name: str, run_id: str, out_dir: Path, seeds: list,
@@ -232,7 +223,6 @@ def run_single_variant_shards(m10, ggc, d_in: dict, X_inv: np.ndarray, reg, pos,
     print(f"  [DONE {variant_name:28s}] new={n_new:3d} | R2={ps['R2'].mean():5.2f}% (sd={ssd:.2f}) | R1={ps['R1'].mean():5.2f}% | R4={ps['R4'].mean():5.2f}% | AUROC={ps['AUROC'].mean():.4f} | BShare={bsh*100:.1f}% ({time.time()-t0:.1f}s)", flush=True)
     return df_full, ps, bsh, ssd
 
-
 def summarize_within_batch(ref_name: str, ref_ps: pd.DataFrame, ref_bsh: float, ref_ssd: float, variants_dict: dict, out_csv: Path):
     rows = [{
         "variant": ref_name, "is_reference": True,
@@ -291,7 +281,6 @@ def summarize_within_batch(ref_name: str, ref_ps: pd.DataFrame, ref_bsh: float, 
     cols_show = ["variant", "R2_ba", "delta_R2_ref_minus_v", "R4_ba", "delta_R4_ref_minus_v",
                  "AUROC", "delta_AU_ref_minus_v", "between_subj_var_share", "tost_R4", "tost_AUROC"]
     print(df_out[cols_show].to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -392,7 +381,6 @@ def main():
         summarize_within_batch("batch_full_ref", ref_ps, ref_bsh, ref_ssd, res11, out_11 / "all11_ablations_3seed_full_metrics_tost.csv")
 
     print("\n[ALL PHASE 2 TASKS COMPLETE]", flush=True)
-
 
 if __name__ == "__main__":
     main()

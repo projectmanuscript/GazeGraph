@@ -39,10 +39,8 @@ sys.path.insert(0, str(ROOT / "v9_pipeline"))
 
 import metrics_core_v9 as mc
 
-
 def sha256_arr(arr: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(arr).tobytes()).hexdigest()[:16]
-
 
 def load_canonical_sources():
     df_g1 = mc.ensure_standard_columns(pd.read_csv(V7 / "batch3_g1" / "g1_predictions.csv"))
@@ -51,7 +49,6 @@ def load_canonical_sources():
     df_b2 = pd.read_csv(V7 / "batch2_step10_11_12_predictions.csv")
     print(f"  [LOADED] g1 ({len(df_g1)}), master_v7 ({len(df_m7)}), batch2 ({len(df_b2)})", flush=True)
     return df_g1, df_m7, df_b2
-
 
 def get_master_model_df(df_m7: pd.DataFrame, model_name: str) -> pd.DataFrame:
     sub = df_m7[df_m7["model"] == model_name].copy()
@@ -66,7 +63,6 @@ def get_master_model_df(df_m7: pd.DataFrame, model_name: str) -> pd.DataFrame:
         if sub["variant"].nunique() > 1:
             sub = sub[sub["variant"] == sub["variant"].value_counts().index[0]].copy()
     return mc.ensure_standard_columns(sub)
-
 
 def run_steps_1_to_6(df_g1, df_m7, df_b2):
     print("\n" + "=" * 96)
@@ -349,7 +345,6 @@ def run_steps_1_to_6(df_g1, df_m7, df_b2):
     pd.DataFrame(fac_rows).to_csv(TAB / "T04_factor_table_canonical7776.csv", index=False)
     return scored_cache, ps_g1, dm_g1, ps_80
 
-
 def run_step10_switch_and_boundary(dm_g1: pd.DataFrame, dm_bp: pd.DataFrame):
     print("\n" + "=" * 96)
     print(" STEP 10: SWITCH-DISTANCE & BOUNDARY EXCLUSION ON CANONICAL 77.76% & CANONICAL BP (R2 & R4)")
@@ -417,7 +412,6 @@ def run_step10_switch_and_boundary(dm_g1: pd.DataFrame, dm_bp: pd.DataFrame):
     df_bd.to_csv(TAB / "T10f_step10_boundary_excl_7776.csv", index=False)
     print(df_sw.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     print("\n" + df_bd[["Model", "Exclude_Each_End_s", "mean_wins_per_sub", "R2_BalAcc", "R4_TTA", "AUROC"]].to_string(index=False, float_format=lambda v: f"{v:.2f}"), flush=True)
-
 
 def run_steps_12_and_13(ps_g1: pd.DataFrame, ps_80: pd.DataFrame):
     print("\n" + "=" * 96)
@@ -586,7 +580,6 @@ def run_steps_12_and_13(ps_g1: pd.DataFrame, ps_80: pd.DataFrame):
         print(f"\n  [STEP 16 FIXED U] R2: U={u_r2:.1f}, Delta(G-S)={np.mean(g_r2)-np.mean(s_r2):+.2f} pp (p={p_r2:.4f}) | "
               f"R4: U={u_r4:.1f}, Delta(G-S)={np.mean(g_r4)-np.mean(s_r4):+.2f} pp (p={p_r4:.4f})", flush=True)
 
-
 def run_steps_14_and_15_chbmit():
     print("\n" + "=" * 96)
     print(" STEPS 14 & 15: CHB-MIT COMPLETE AUDIT, HOLM OVER 3 MODELS, R5 FEW-SHOT & PREVALENCE CORR")
@@ -664,7 +657,6 @@ def run_steps_14_and_15_chbmit():
     pd.DataFrame(per_pat_rows).to_csv(TAB / "T15b_chbmit_per_patient_gains.csv", index=False)
     print(df15[["Model", "R2_inner", "R4_TTA", "R5_fewshot_20pct", "R6_oracle", "AUROC", "Gain_R4_minus_R2", "p_raw_gain", "p_holm3_gain", "rho_seizure_prev_vs_R4gain"]].to_string(
         index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 def run_step16_latency_a30():
     print("\n" + "=" * 96)
@@ -755,7 +747,6 @@ def run_step16_latency_a30():
     df_lat.to_csv(TAB / "T16_latency_benchmark_A30.csv", index=False)
     print(df_lat.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
 
-
 def main():
     t0 = time.time()
     df_g1, df_m7, df_b2 = load_canonical_sources()
@@ -765,7 +756,6 @@ def main():
     run_steps_14_and_15_chbmit()
     run_step16_latency_a30()
     print(f"\n[ALL DONE V9 STAGE 1] Completed Steps 1-6, 10, 12-16 in {time.time() - t0:.1f}s -> {TAB.relative_to(ROOT)}", flush=True)
-
 
 if __name__ == "__main__":
     main()

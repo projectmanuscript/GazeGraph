@@ -30,20 +30,16 @@ warnings.filterwarnings("ignore")
 
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def safe_logit(p):
     return sp_logit(np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6))
 
-
 def file_sha10(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10] if path.exists() else "missing"
-
 
 def run_step1_reconciliation(root: Path, out_dir: Path):
     print("=" * 88)
@@ -147,7 +143,6 @@ def run_step1_reconciliation(root: Path, out_dir: Path):
     print("\n--- TRAINING SCRIPT CONFIGS ---")
     print(json.dumps(script_meta, indent=2))
 
-
 def build_master_predictions_v7(root: Path, out_dir: Path):
     print("\n" + "=" * 88)
     print(" STEP 2: BUILDING UNIFIED runs/v7/master_predictions_v7.csv (EXACT SCHEMA)")
@@ -187,7 +182,6 @@ def build_master_predictions_v7(root: Path, out_dir: Path):
     print(f"  Per-subject windows (GazeGraph): Phone median={ph_cnt.median():.0f} (min={ph_cnt.min()}, max={ph_cnt.max()}) | Video median={vd_cnt.median():.0f} (min={vd_cnt.min()}, max={vd_cnt.max()})")
     return out_p
 
-
 def audit_checkpoints_and_ica_env(root: Path, out_dir: Path):
     print("\n" + "=" * 88)
     print(" STEP 3 & STEP 5 INVENTORY: CHECKPOINTS ON DISK + RAW EEG + MNE-ICALABEL")
@@ -216,7 +210,6 @@ def audit_checkpoints_and_ica_env(root: Path, out_dir: Path):
         "n_checkpoints": len(pt_files), "sample_ckpts": [str(p) for p in pt_files[:15]],
         "n_raw_eeg": len(raw_eeg), "sample_raw_eeg": [str(p) for p in raw_eeg[:10]], "packages": pkgs
     }, indent=2))
-
 
 def run_step4_leakage_audit(root: Path, out_dir: Path):
     print("\n" + "=" * 88)
@@ -252,7 +245,6 @@ def run_step4_leakage_audit(root: Path, out_dir: Path):
         for h in hits[k][:5]:
             print(f"    {h}")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -264,7 +256,6 @@ def main():
     build_master_predictions_v7(r, out_dir)
     audit_checkpoints_and_ica_env(r, out_dir)
     run_step4_leakage_audit(r, out_dir)
-
 
 if __name__ == "__main__":
     main()

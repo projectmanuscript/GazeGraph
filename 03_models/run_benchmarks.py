@@ -617,7 +617,6 @@ def train_and_eval_gazegraph_fold(
         return probs, q_emb, {"train_auc": train_auc, "val_auc": best_val_auc, "val_th": opt_val_th}
     return probs, q_emb
 
-
 def main():
     """
     Shared dataset-loading and fold-training helpers used by downstream
@@ -629,7 +628,6 @@ def main():
         "run_benchmarks.py provides shared dataset/fold helpers. "
         "Run scripts/complete_remaining_pipeline.py or the canonical v7/v9 pipeline for full benchmarks."
     )
-
 
 if __name__ == "__main__":
     main()

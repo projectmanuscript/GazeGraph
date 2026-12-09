@@ -31,12 +31,10 @@ warnings.filterwarnings("ignore")
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 BOOT_SEED = 2027
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -57,7 +55,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -67,7 +64,6 @@ def opt_threshold(y, probs):
             best_ba, best_t = ba, float(t)
     return best_t
 
-
 def opt_logit_thr(y, scores):
     qs = np.unique(np.quantile(scores, np.linspace(0.02, 0.98, 97)))
     best_t, best_ba = float(np.median(scores)), -1.0
@@ -76,7 +72,6 @@ def opt_logit_thr(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 class MaskedGraphConv(nn.Module):
     def __init__(self, d_in: int, d_out: int):
@@ -93,7 +88,6 @@ class MaskedGraphConv(nn.Module):
         A_norm = A * deg_inv_sqrt * deg_inv_sqrt.transpose(-1, -2)
         h = self.lin_self(x) + self.lin_neigh(torch.matmul(A_norm, x * m))
         return F.gelu(self.norm(h)) * m
-
 
 class SimplifiedGazeGraph(nn.Module):
     def __init__(self, n_bands: int = 5, n_nodes: int = 63, d_hidden: int = 32, dropout: float = 0.25):
@@ -117,7 +111,6 @@ class SimplifiedGazeGraph(nn.Module):
         att = self.attn_score(tok).squeeze(-1).masked_fill(~tok_mask, -1e9)
         g_emb = (tok * torch.softmax(att, dim=-1).unsqueeze(-1)).sum(dim=1)
         return self.head(self.drop(g_emb)).squeeze(-1)
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -307,7 +300,6 @@ def main():
     print(" [PASS G8 SIMPLIFIED POST-HOC SUMMARY]")
     print(json.dumps(summary, indent=2))
     print("-" * 72)
-
 
 if __name__ == "__main__":
     main()

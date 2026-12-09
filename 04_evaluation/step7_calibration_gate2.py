@@ -41,7 +41,6 @@ C_PAL = {
     "Brain Network Transformer": "#56B4E9",
 }
 
-
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -61,7 +60,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def compute_ece(y_true, probs, n_bins=10):
     y, p = np.asarray(y_true, dtype=float), np.clip(np.asarray(probs, dtype=float), 0.0, 1.0)
     bins = np.linspace(0.0, 1.0, n_bins + 1)
@@ -72,7 +70,6 @@ def compute_ece(y_true, probs, n_bins=10):
             ece += (np.sum(m) / len(y)) * abs(float(np.mean(y[m])) - float(np.mean(p[m])))
     return float(ece)
 
-
 def calibration_slope_intercept(y_true, logits):
     y = np.asarray(y_true, dtype=int)
     z = np.asarray(logits, dtype=float).reshape(-1, 1)
@@ -80,7 +77,6 @@ def calibration_slope_intercept(y_true, logits):
         return np.nan, np.nan
     lr = LogisticRegression(C=1e6, solver="lbfgs", max_iter=1000).fit(z, y)
     return float(lr.coef_[0, 0]), float(lr.intercept_[0])
-
 
 def opt_balacc_threshold(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -94,7 +90,6 @@ def opt_balacc_threshold(y, scores):
             best_ba, best_t = ba, float(t)
     return best_t
 
-
 def compute_between_subject_logit_variance(df_m: pd.DataFrame):
     res = {}
     for cls_val, cls_name in [(1, "phone"), (0, "video")]:
@@ -107,7 +102,6 @@ def compute_between_subject_logit_variance(df_m: pd.DataFrame):
             fracs.append(min(1.0, between_v / tot_v))
         res[f"between_var_frac_{cls_name}"] = float(np.mean(fracs)) if fracs else np.nan
     return res
-
 
 def evaluate_model_calibration(df_m: pd.DataFrame, model_name: str, eval_k_list=(0.0, 0.5, 1.0, 2.0)):
     seeds = sorted(df_m["seed"].unique())
@@ -251,7 +245,6 @@ def evaluate_model_calibration(df_m: pd.DataFrame, model_name: str, eval_k_list=
 
     return pd.DataFrame(rule_records), var_info
 
-
 def plot_calibration_vs_minutes(res_df: pd.DataFrame, out_dir: Path):
     models = res_df["model"].unique().tolist()
     fig, ax = plt.subplots(figsize=(6.2, 3.8), dpi=DPI_HD)
@@ -298,7 +291,6 @@ def plot_calibration_vs_minutes(res_df: pd.DataFrame, out_dir: Path):
     fig.savefig(str(out_dir / "fig_step7_calibration_vs_minutes.png"), dpi=DPI_HD, bbox_inches="tight", pad_inches=0.05, facecolor="white")
     plt.close(fig)
     print(f"[PASS] Saved {out_dir / 'fig_step7_calibration_vs_minutes.pdf'}")
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -347,7 +339,6 @@ def main():
     print("\n" + "=" * 88)
     print(f" [GATE 2 READOUT] GazeGraph: R2={gg_r2:.2f}% -> R4(TTA)={gg_r4:.2f}% -> Oracle(R6)={gg_r6:.2f}% | Pooled AUROC centred={gg_p_ctr:.4f}")
     print("=" * 88)
-
 
 if __name__ == "__main__":
     main()

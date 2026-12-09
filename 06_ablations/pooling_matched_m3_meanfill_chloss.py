@@ -50,7 +50,6 @@ SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 LOSS_LEVELS = [50, 70, 90]
 N_MASKS = 10
 
-
 def causal_pool_m3_logits(df: pd.DataFrame, mode: str = "global") -> pd.DataFrame:
     """Strictly causal M=3 rolling mean on logits within each (loss, mask, seed, subject)."""
     out = df.copy()
@@ -68,7 +67,6 @@ def causal_pool_m3_logits(df: pd.DataFrame, mode: str = "global") -> pd.DataFram
     out["prob"] = expit(np.clip(out["logit"].values, -20.0, 20.0))
     return out
 
-
 def causal_pool_m3_probs(df: pd.DataFrame) -> pd.DataFrame:
     """Alternative candidate: strictly causal M=3 rolling mean on probabilities."""
     out = df.copy()
@@ -83,7 +81,6 @@ def causal_pool_m3_probs(df: pd.DataFrame) -> pd.DataFrame:
     out["prob"] = p_clip
     out["logit"] = np.log(p_clip / (1.0 - p_clip))
     return out
-
 
 def select_exact_m3_pooler(df_sp_clean: pd.DataFrame):
     """Auto-lock the exact M=3 pooling rule matching T01_modelB_spectral_feature_lr.csv."""
@@ -109,7 +106,6 @@ def select_exact_m3_pooler(df_sp_clean: pd.DataFrame):
     assert best_err < 0.08, f"No M=3 pooler matched locked Model B clean target (best_err={best_err:.4f})!"
     print(f"  [LOCKED M=3 POOLER] {best_name} (parity err = {best_err:.6f})")
     return best_name, best_fn
-
 
 def run_or_load_spectral_lr_meanfill() -> pd.DataFrame:
     cache_p = S2 / "step9_spectral_lr_identical_masks_predictions.csv.gz"
@@ -184,7 +180,6 @@ def run_or_load_spectral_lr_meanfill() -> pd.DataFrame:
     print(f"  [SAVED CACHE] {cache_p.relative_to(ROOT)} ({cache_p.stat().st_size / 1e6:.2f} MB | {len(df_sp):,} rows)")
     return df_sp
 
-
 def score_by_loss_level(df_pred: pd.DataFrame) -> dict:
     out = {0: mc.score_predictions_canonical(df_pred[df_pred["loss_pct"] == 0], compute_r3=False)[0]}
     for lvl in LOSS_LEVELS:
@@ -195,7 +190,6 @@ def score_by_loss_level(df_pred: pd.DataFrame) -> dict:
         ]
         out[lvl] = pd.concat(ps_list).groupby(level=0).mean()
     return out
-
 
 def compare_vs_gg(model_label: str, gg_lvl: dict, base_lvl: dict) -> list[dict]:
     rows = []
@@ -226,7 +220,6 @@ def compare_vs_gg(model_label: str, gg_lvl: dict, base_lvl: dict) -> list[dict]:
             "dAU_GG_minus_Base": float(dau), "dAU_lo": float(daul), "dAU_hi": float(dauh), "p_AU": pau,
         })
     return rows
-
 
 def main():
     t0 = time.perf_counter()
@@ -348,7 +341,6 @@ def main():
           f"(RobustScaler + C=0.20, 1 seed; vs Table 1a 5-seed M=1 84.18% / M=3 86.76%)")
     print(f"  [SAVED] {out_csv.relative_to(ROOT)}")
     print(f"  [SAVED] {sum_p.relative_to(ROOT)}")
-
 
 if __name__ == "__main__":
     main()

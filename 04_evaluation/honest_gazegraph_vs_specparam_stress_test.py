@@ -41,7 +41,6 @@ SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 LOSS_LEVELS = [50, 70, 90]
 N_MASKS = 10
 
-
 def run_specparam_on_identical_masks(data_orig: dict, masks_by_lvl: dict) -> pd.DataFrame:
     subs = np.array([mc.norm_sub(s) for s in data_orig["subs"]])
     y = data_orig["y"].astype(int).ravel()
@@ -83,7 +82,6 @@ def run_specparam_on_identical_masks(data_orig: dict, masks_by_lvl: dict) -> pd.
                     rows.append({"loss_pct": lvl, "mask_id": mk, "seed": 0, "subject": ts, "window_idx": wi,
                                  "y_true": int(y_te[wi]), "prob": float(pr[wi]), "logit": float(lg[wi]), "threshold": float(tau_in)})
     return pd.DataFrame(rows)
-
 
 def main():
     t0 = time.perf_counter()
@@ -191,7 +189,6 @@ def main():
             print(f"  ICA(0.8)+NoGamma | GG AU={ps_gg_ica['AUROC'].mean():.4f} vs SP AU={ps_sp_ica['AUROC'].mean():.4f} (Delta={dau:+.4f}, p={pau:.4f})")
 
     print(f"\n[DONE in {time.perf_counter() - t0:.1f}s] Saved -> {(TAB / 'T17_honest_gg_vs_specparam_chloss.csv').relative_to(ROOT)}", flush=True)
-
 
 if __name__ == "__main__":
     main()

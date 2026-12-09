@@ -22,7 +22,6 @@ BANNED_FILES = [
 ]
 BANNED_TEXT = re.compile(r"\b(SOTA|state-of-the-art|GazeGraph-Pro|QLoRA|DoRA|radar\s+chart)\b", re.I)
 
-
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT
     failures, warnings = [], []
@@ -104,7 +103,6 @@ def main():
         print(f"[AUDIT FAILED] {len(failures)} blocking failure(s), {len(warnings)} warning(s).")
         raise SystemExit(1)
     print(f"[AUDIT PASSED] 0 blocking failures, {len(warnings)} warning(s). Ready for SHA256 freeze!")
-
 
 if __name__ == "__main__":
     main()

@@ -79,16 +79,13 @@ GROUP_MAP = {
     "minimal_lite_posthoc": "Post-hoc Lite",
 }
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def clone_dict(d_in: dict) -> dict:
     return {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in d_in.items()}
-
 
 def set_gpu_det(seed: int):
     np.random.seed(seed)
@@ -101,7 +98,6 @@ def set_gpu_det(seed: int):
         torch.use_deterministic_algorithms(True, warn_only=True)
     except TypeError:
         pass
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     arr = np.asarray(vals, dtype=float)
@@ -121,7 +117,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
     d = np.asarray(diffs, dtype=float)
@@ -143,7 +138,6 @@ def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
     return {"mean": m, "lo95": lo95, "hi95": hi95, "lo90": lo90, "hi90": hi90,
             "p_two": p_two, "p_tost": p_tost, "verdict": verdict}
 
-
 def opt_thr_probs(y, p):
     y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -152,7 +146,6 @@ def opt_thr_probs(y, p):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -163,7 +156,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def score_variant_df(df_v: pd.DataFrame):
     dm = df_v.copy()
@@ -200,7 +192,6 @@ def score_variant_df(df_v: pd.DataFrame):
             bshares.append(min(1.0, vb / vt))
     return per_s, float(np.mean(bshares)) if bshares else np.nan, seed_sd_r2
 
-
 def get_canonical_11_ablations(root: Path):
     abl_csv = root / "runs" / "v7" / "step9_ablations" / "step9_ablations_balacc_and_auroc.csv"
     if abl_csv.exists():
@@ -217,7 +208,6 @@ def get_canonical_11_ablations(root: Path):
         if c_flag not in mapped:
             mapped.append(c_flag)
     return mapped
-
 
 def run_variant_shards(m10, ggc, d_orig: dict, X_orig: np.ndarray, X_raw10: np.ndarray, reg, pos,
                        vname: str, core_flag: str, out_dir: Path,
@@ -289,7 +279,6 @@ def run_variant_shards(m10, ggc, d_orig: dict, X_orig: np.ndarray, X_raw10: np.n
     elapsed = time.time() - t0
     print(f"  [DONE {vname:24s}] new={n_new:2d} | R1={ps['R1'].mean():5.2f}% | R2={ps['R2'].mean():5.2f}% (sd={ssd:.2f}) | R4={ps['R4'].mean():5.2f}% | AUROC={ps['AUROC'].mean():.4f} | BShare={bsh*100:.1f}% ({elapsed:.0f}s)", flush=True)
     return df_full, ps, bsh, ssd, elapsed
-
 
 def build_final_tables_and_plot(root: Path, out_dir: Path, abl_list: list):
     print("\n" + "=" * 96 + "\n [SUMMARIZE] BUILDING 8-COL ABLATION TABLE, UPDATED GROUP TABLE & 600-DPI TOST PLOT\n" + "=" * 96)
@@ -406,7 +395,6 @@ def build_final_tables_and_plot(root: Path, out_dir: Path, abl_list: list):
         plt.close(fig)
         print(f"[600 DPI TOST FOREST PLOT] {png_p}")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -467,7 +455,6 @@ def main():
     print(f"[DONE SUBSET {args.subset}]", flush=True)
     if args.subset == "all":
         build_final_tables_and_plot(r, out_dir, abl_list)
-
 
 if __name__ == "__main__":
     main()

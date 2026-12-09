@@ -48,7 +48,6 @@ SPEC_S3_0 = {
     "lam_inv": 0.0,
 }
 
-
 def set_a30_det(seed: int):
     os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
     random.seed(seed)
@@ -67,7 +66,6 @@ def set_a30_det(seed: int):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-
 def opt_thr_probs(y_true: np.ndarray, probs: np.ndarray) -> float:
     best_ba, best_t = -1.0, 0.5
     for t in np.linspace(0.10, 0.90, 81):
@@ -75,7 +73,6 @@ def opt_thr_probs(y_true: np.ndarray, probs: np.ndarray) -> float:
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def install_zero_offdiag_mp_patch(ggc_module, enable: bool):
     if not hasattr(ggc_module, "_ORIG_GGS_INIT"):
@@ -95,7 +92,6 @@ def install_zero_offdiag_mp_patch(ggc_module, enable: bool):
         self.cheb2.register_forward_pre_hook(_zero_offdiag_hook)
 
     ggc_module.GazeGraphSuperior.__init__ = _patched_init
-
 
 def run_worker(worker_idx: int, n_workers: int):
     set_a30_det(2027)
@@ -241,7 +237,6 @@ def run_worker(worker_idx: int, n_workers: int):
 
     print(f"[DONE Worker {worker_idx}] Finished {len(my_jobs)} folds in {time.perf_counter() - t0:.1f}s!", flush=True)
 
-
 def run_aggregate():
     print("\n" + "=" * 94)
     print(" [STEP A.3(c) AGGREGATE] SPECTRAL-ONLY GAZEGRAPH (ZERO MP, 3 SEEDS) vs FULL GAZEGRAPH")
@@ -295,7 +290,6 @@ def run_aggregate():
     print(df_out[["loss_pct", "SpecOnly_R2", "FullGG_R2", "p_R2", "SpecOnly_R4", "FullGG_R4", "dR4_Spec_minus_Full", "p_R4", "SpecOnly_AU", "FullGG_AU", "p_AU"]].to_string(
         index=False, float_format=lambda v: f"{v:.3f}"))
     print(f"\n[SAVED] {out_p}")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

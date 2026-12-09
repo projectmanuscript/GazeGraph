@@ -22,7 +22,6 @@ FAMILY_RULES = [
     ("Non-EEG reference", ["eye tracking", "et +", "et+", "late fusion", "fusion"]),
 ]
 
-
 def assign_family(model_name: str, ref: str):
     if model_name == ref:
         return "Proposed"
@@ -32,16 +31,13 @@ def assign_family(model_name: str, ref: str):
             return fam
     return "Other baselines"
 
-
 def fmt_p(p):
     if pd.isna(p):
         return "--"
     return "$< 0.001$" if float(p) < 0.001 else f"{float(p):.3f}"
 
-
 def esc(s):
     return str(s).replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -110,7 +106,6 @@ def main():
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text("\n".join(tex) + "\n")
     print(f"[PASS] Family-grouped Table 1 -> {out_p} ({len(df)} models, best BalAcc={best_ba:.2f}%, best AUROC={best_au:.3f})")
-
 
 if __name__ == "__main__":
     main()

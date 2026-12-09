@@ -67,7 +67,6 @@ KO_TESTS = [
     "D7_ctx_randomised",
 ]
 
-
 def configure_a30_ieee():
     if hasattr(torch.backends.cuda.matmul, "fp32_precision"):
         torch.backends.cuda.matmul.fp32_precision = "ieee"
@@ -79,7 +78,6 @@ def configure_a30_ieee():
         torch.backends.cudnn.allow_tf32 = False
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
 
 def build_or_load_identical_masks(data_orig: dict) -> dict:
     mask_p = OUT / "identical_masks_10x29x3.npz"
@@ -108,7 +106,6 @@ def build_or_load_identical_masks(data_orig: dict) -> dict:
     np.savez_compressed(mask_p, subs=np.array(SUBS_29), **{f"keep_{lvl}": out[lvl] for lvl in LOSS_LEVELS})
     print(f"  [SAVED LOCKED IDENTICAL MASKS] {mask_p.relative_to(ROOT)} (10 masks/subj x 3 levels, seed={MASK_SEED})", flush=True)
     return out
-
 
 def run_gpu_shard(seeds_to_run: list[int], gpu_idx: int):
     configure_a30_ieee()
@@ -307,7 +304,6 @@ def run_gpu_shard(seeds_to_run: list[int], gpu_idx: int):
 
     print(f"[DONE GPU {gpu_idx}] Finished seeds={seeds_to_run} in {time.perf_counter() - t0:.1f}s!", flush=True)
 
-
 def run_canonical_bp_identical_masks(data_orig: dict, masks_by_lvl: dict) -> pd.DataFrame:
     print("\n--- [STEP 9 CPU] CANONICAL BAND POWER + LR ON IDENTICAL 10 MASKS/SUBJ (TRAIN-MEAN IMPUTED) ---", flush=True)
     subs = np.array([mc.norm_sub(s) for s in data_orig["subs"]])
@@ -356,7 +352,6 @@ def run_canonical_bp_identical_masks(data_orig: dict, masks_by_lvl: dict) -> pd.
     df_bp.to_csv(OUT / "step9_bp_identical_masks_predictions.csv", index=False)
     print(f"  [DONE BP] Saved {len(df_bp):,} prediction rows.", flush=True)
     return df_bp
-
 
 def run_summarize():
     print("\n" + "=" * 96)
@@ -441,7 +436,6 @@ def run_summarize():
     print(df_ch_sum[["loss_pct", "GG_R2", "BP_R2", "dR2_GG_minus_BP", "p_R2", "GG_R4", "BP_R4", "dR4_GG_minus_BP", "p_R4", "GG_AUROC", "BP_AUROC", "dAU_GG_minus_BP", "p_AU"]].to_string(
         index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", required=True, choices=["gpu0", "gpu1", "summarize"])
@@ -452,7 +446,6 @@ def main():
         run_gpu_shard([3, 4], gpu_idx=1)
     elif args.phase == "summarize":
         run_summarize()
-
 
 if __name__ == "__main__":
     main()

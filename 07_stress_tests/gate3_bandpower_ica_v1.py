@@ -32,16 +32,13 @@ warnings.filterwarnings("ignore")
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 BOOT_SEED = 2027
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
 
-
 def safe_logit(p):
     return sp_logit(np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6))
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -62,7 +59,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -71,7 +67,6 @@ def opt_threshold(y, probs):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def eval_bp_npz(npz_path: Path, variant_tag: str, drop_gamma: bool = False):
     z = np.load(npz_path, allow_pickle=True)
@@ -140,7 +135,6 @@ def eval_bp_npz(npz_path: Path, variant_tag: str, drop_gamma: bool = False):
             })
     return pd.DataFrame(sub_rows).set_index("subject"), pd.DataFrame(pred_rows)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -201,7 +195,6 @@ def main():
     if all_preds:
         pd.concat(all_preds, ignore_index=True).to_csv(out_dir / "bp_ica_predictions.csv", index=False)
     print(tdf[["variant", "bal_acc", "delta_ba_vs_orig", "dba_lo", "dba_hi", "p_wilcoxon_ba", "auroc", "delta_au_vs_orig", "p_wilcoxon_au"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"))
-
 
 if __name__ == "__main__":
     main()

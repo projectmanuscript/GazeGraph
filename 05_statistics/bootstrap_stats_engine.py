@@ -49,10 +49,8 @@ MODEL_NAMES_13 = [
     "GazeGraph",
 ]
 
-
-# ---
 # 1. EXACT SECOND-ORDER BCa BOOTSTRAP (1D)
-# ---
+
 def bca_bootstrap_1d(
     x: np.ndarray,
     stat_fn=np.mean,
@@ -113,10 +111,8 @@ def bca_bootstrap_1d(
     ci_low, ci_high = np.quantile(boot_vals, [q_low, q_high])
     return dict(est=theta_hat, ci_low=float(ci_low), ci_high=float(ci_high), se=se, z0=z0, acc=a)
 
-
-# ---
 # 2. TWO-STAGE HIERARCHICAL CLUSTER BOOTSTRAP (SUBJECT x SEED)
-# ---
+
 def hierarchical_subject_seed_bootstrap(
     mat: np.ndarray,
     n_boot: int = 10000,
@@ -196,10 +192,8 @@ def hierarchical_subject_seed_bootstrap(
         "hier_se": float(np.std(hier_means, ddof=1)),
     }
 
-
-# ---
 # 3. PAIRED BCa + HIERARCHICAL + TWO-SIDED WILCOXON + SIGN-FLIP PERMUTATION
-# ---
+
 def paired_model_comparison(
     mat_a: np.ndarray,
     mat_b: np.ndarray,
@@ -235,10 +229,8 @@ def paired_model_comparison(
     res["crosses_zero_hier"] = (res["hier_ci_low"] <= 0.0 <= res["hier_ci_high"])
     return res
 
-
-# ---
 # 4. MOVING-BLOCK CLUSTER BOOTSTRAP (RESPECTS TEMPORAL AUTOCORRELATION L=6)
-# ---
+
 def moving_block_subject_bootstrap_balacc(
     df_model: pd.DataFrame,
     block_len: int = 6,
@@ -298,10 +290,8 @@ def moving_block_subject_bootstrap_balacc(
     ci_l, ci_h = np.quantile(boot_scores, [0.025, 0.975])
     return float(np.mean(boot_scores)), float(ci_l), float(ci_h)
 
-
-# ---
 # 5. TRUE BCa FOR SPEARMAN & PARTIAL SPEARMAN (TASK T3)
-# ---
+
 def bca_partial_spearman(
     x: np.ndarray,
     y: np.ndarray,
@@ -371,10 +361,8 @@ def bca_partial_spearman(
     ci_l, ci_h = np.quantile(boot_vals, [q_l, q_h])
     return dict(rho=theta_hat, ci_low=float(ci_l), ci_high=float(ci_h), se=float(np.std(boot_vals, ddof=1)))
 
-
-# ---
 # 6. STANDALONE SUMMARY BUILDER FROM `predictions_master.csv`
-# ---
+
 def extract_metric_matrices(df: pd.DataFrame, model_name: str, subs: list, seeds: list):
     df_m = df[df["model"] == model_name]
     acc_mat = np.full((len(subs), len(seeds)), np.nan, dtype=np.float64)
@@ -397,7 +385,6 @@ def extract_metric_matrices(df: pd.DataFrame, model_name: str, subs: list, seeds
             prc_mat[i_s, i_k] = average_precision_score(y_t, pr)
     return acc_mat, f1_mat, auc_mat, prc_mat
 
-
 def run_unit_tests():
     rng = np.random.default_rng(123)
     A = rng.normal(84.0, 7.0, size=(29, 1)) + rng.normal(0.0, 4.0, size=(29, 5))
@@ -414,7 +401,6 @@ def run_unit_tests():
     res_r = bca_partial_spearman(x, y, covs=cov, n_boot=3000)
     assert res_r["ci_low"] < res_r["rho"] < res_r["ci_high"]
     print("[BOOTSTRAP ENGINE UNIT TESTS PASSED] BCa, Hierarchical (Subject x Seed), Paired Sign-Flip, and Partial Spearman verified.")
-
 
 def summarize_from_predictions_file(run_block_diag: bool = True):
     if not PRED_FILE.exists() or PRED_FILE.stat().st_size == 0:
@@ -537,7 +523,6 @@ def summarize_from_predictions_file(run_block_diag: bool = True):
         df_t.to_csv(t_csv, index=False)
         print("\n--- TEMPORAL-CONTEXT PAIRED BCa (M=1 vs M=6) ---")
         print(df_t.to_string(index=False))
-
 
 if __name__ == "__main__":
     run_unit_tests()

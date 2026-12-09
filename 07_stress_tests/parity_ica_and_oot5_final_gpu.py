@@ -47,12 +47,10 @@ SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 SEEDS3 = [0, 1, 2]
 SEEDS5 = [0, 1, 2, 3, 4]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def sanitize_x_node_exact(X_raw: np.ndarray, node_mask: np.ndarray) -> np.ndarray:
     """Exact 1:1 copy of X_node normalization in scripts/master_midl2027_pipeline.py:sanitize_single_window_for_t1."""
@@ -69,7 +67,6 @@ def sanitize_x_node_exact(X_raw: np.ndarray, node_mask: np.ndarray) -> np.ndarra
     )
     X_clean = ((X_clean - mean_joint) / std_joint) * mask_f
     return X_clean
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
     arr = np.asarray(vals, dtype=float)
@@ -90,7 +87,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED, conf=0.95):
         res = bootstrap((arr,), np.mean, confidence_level=conf, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
     d = np.asarray(diffs, dtype=float)
     d = d[~np.isnan(d)]
@@ -110,7 +106,6 @@ def tost_wilcoxon(diffs, sesoi: float, alpha: float = 0.05):
         verdict = "Inconclusive"
     return {"mean": m, "lo95": lo95, "hi95": hi95, "p_two": p_two, "p_tost": p_tost, "verdict": verdict}
 
-
 def opt_thr_probs(y, p):
     y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -119,7 +114,6 @@ def opt_thr_probs(y, p):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -130,7 +124,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def score_df(df_v: pd.DataFrame):
     dm = df_v.copy()
@@ -165,7 +158,6 @@ def score_df(df_v: pd.DataFrame):
             vb = float(np.var(sc.groupby("subject")["logit"].mean().values, ddof=1))
             bshares.append(min(1.0, vb / vt))
     return per_s, float(np.mean(bshares)) if bshares else np.nan, ssd
-
 
 def run_linear_parity_baselines(d_orig, d_ica08, d_ica07, out_dir: Path):
     print("\n--- [LINEAR PARITY CHECK] BAND POWER + LR (ORIG vs 100%-PARITY ICA) ---", flush=True)
@@ -216,7 +208,6 @@ def run_linear_parity_baselines(d_orig, d_ica08, d_ica07, out_dir: Path):
     df_bp = pd.DataFrame(rows)
     df_bp.to_csv(out_dir / "ica_v2_parity_bandpower_lr_summary.csv", index=False)
     print(df_bp.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 def run_item9_channel_loss_paired_diffs(root: Path, d_orig: dict):
     print("\n--- [ITEM 9] PAIRED CHANNEL-LOSS CONTRASTS (GAZEGRAPH - BAND POWER AT 50/70/90% LOSS) ---", flush=True)
@@ -297,7 +288,6 @@ def run_item9_channel_loss_paired_diffs(root: Path, d_orig: dict):
                   "GG_AUROC", "BP_AUROC", "Delta_AUROC_GG_minus_BP", "p_wilcoxon_AU"]].to_string(
         index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
 
-
 def phase_build_fast(root: Path, out_dir: Path):
     print("=" * 96 + "\n [PHASE BUILD FAST] EXACT sanitize_single_window_for_t1 PARITY GATE (REUSING 29-SUB CACHE)\n" + "=" * 96, flush=True)
     z_orig = np.load(root / "derivatives" / "graphs_v2_fixed" / "dataset_sensor_S29_fixed.npz", allow_pickle=True)
@@ -362,7 +352,6 @@ def phase_build_fast(root: Path, out_dir: Path):
     run_item9_channel_loss_paired_diffs(root, d_orig)
     print("[PASS PHASE BUILD FAST]", flush=True)
 
-
 def set_gpu_det(seed: int):
     import torch
     np.random.seed(seed); torch.manual_seed(seed)
@@ -374,7 +363,6 @@ def set_gpu_det(seed: int):
         torch.use_deterministic_algorithms(True, warn_only=True)
     except TypeError:
         pass
-
 
 def run_gpu_ica_variant(root: Path, out_dir: Path, vname: str, npz_path: Path, zero_gamma: bool = False):
     import torch
@@ -434,7 +422,6 @@ def run_gpu_ica_variant(root: Path, out_dir: Path, vname: str, npz_path: Path, z
     df_full.to_csv(out_dir / f"{vname}_predictions.csv", index=False)
     ps, bsh, ssd = score_df(df_full)
     print(f"  [DONE {vname:24s}] R1={ps['R1'].mean():5.2f}% | R2={ps['R2'].mean():5.2f}% (sd={ssd:.2f}) | R4={ps['R4'].mean():5.2f}% | AUROC={ps['AUROC'].mean():.4f} | BShare={bsh*100:.1f}% ({time.time()-t0:.0f}s)", flush=True)
-
 
 def run_gpu_oot_5seed(root: Path):
     import torch
@@ -508,7 +495,6 @@ def run_gpu_oot_5seed(root: Path):
     df_sum.to_csv(oot_dir / "oot_half0_to_half1_5seed_summary.csv", index=False)
     print(f"  [DONE OOT 5-SEED] R1={r1m:.2f}% | R2={r2m:.2f}% [{r2lo:.2f},{r2hi:.2f}] (sd={ssd:.2f}) | R4={r4m:.2f}% [{r4lo:.2f},{r4hi:.2f}] | AUROC={aum:.4f} [{aulo:.4f},{auhi:.4f}] ({time.time()-t0:.0f}s)", flush=True)
 
-
 def phase_summarize(root: Path, out_dir: Path):
     print("\n" + "=" * 96 + "\n [SUMMARIZE] 100%-PARITY WITHIN-BATCH ICA + STRICTEST ARTEFACT TEST\n" + "=" * 96)
     ref_csv = root / "runs" / "v7" / "phase2_group_ablations" / "batch_full_ref_predictions.csv"
@@ -565,7 +551,6 @@ def phase_summarize(root: Path, out_dir: Path):
         print("\n=== STRICTEST ARTEFACT TEST (100%-PARITY ICA + GAMMA-FREE, GAZEGRAPH vs BAND POWER) ===")
         print(df_strict.to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -588,7 +573,6 @@ def main():
         print("[DONE PHASE gpu1]", flush=True)
     elif args.phase == "summarize":
         phase_summarize(r, out_dir)
-
 
 if __name__ == "__main__":
     main()

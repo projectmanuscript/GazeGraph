@@ -37,7 +37,6 @@ RENAME_OOD = {
     "no_et_physio": "Eye tracking and physiology removed at test time",
 }
 
-
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -47,7 +46,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
     res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples,
                     method="BCa", random_state=np.random.default_rng(seed))
     return float(np.mean(arr)), float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def run_step13_generalization():
     ood_dir = ROOT / "runs" / "checkpoints_v6" / "shards" / "ood"
@@ -96,7 +94,6 @@ def run_step13_generalization():
     (out_dir / "table_generalization_ood.tex").write_text("\n".join(tex) + "\n")
     print(f"[STEP 13] Aggregated {total}/348 OOD shards -> {out_dir / 'table_generalization_ood.tex'}")
 
-
 def run_step14_fig1():
     out_dir = PAPER / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -139,7 +136,6 @@ def run_step14_fig1():
     fig.savefig(str(out_dir / "fig1_method_overview.png"), dpi=300, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
     print(f"[STEP 14] Vector Figure 1 -> {out_dir / 'fig1_method_overview.pdf'}")
-
 
 def run_step17_connectivity(wpli_npz: Path, band_name="alpha"):
     if not wpli_npz or not wpli_npz.exists():
@@ -190,7 +186,6 @@ def run_step17_connectivity(wpli_npz: Path, band_name="alpha"):
     plt.close(fig)
     print(f"[STEP 17] Fig 4 ({band_name}) -> {int(rej.sum())}/{len(iu)} FDR edges saved.")
 
-
 def run_step19_latency(fs=250, n_ch=64, win_s=10, n_bands=5, repeats=20):
     rng = np.random.default_rng(0)
     eeg = rng.standard_normal((n_ch, fs * win_s)).astype(np.float64)
@@ -210,7 +205,6 @@ def run_step19_latency(fs=250, n_ch=64, win_s=10, n_bands=5, repeats=20):
     (PAPER / "tables" / "latency_end_to_end.json").write_text(json.dumps({"window_s": win_s, "n_ch": n_ch, "n_bands": n_bands, "feature_extraction_median_ms": med, "iqr_ms": iqr}, indent=2))
     print(f"[STEP 19] 10-s 64-ch 5-band wPLI+AEC extraction latency: {med:.1f} ms (IQR {iqr:.1f} ms)")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wpli-npz", type=str, default=None)
@@ -221,7 +215,6 @@ def main():
     if args.wpli_npz:
         run_step17_connectivity(Path(args.wpli_npz), band_name=args.band)
     run_step19_latency()
-
 
 if __name__ == "__main__":
     main()

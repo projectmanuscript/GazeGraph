@@ -16,7 +16,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-
 def draw_lane(ax, x, y, w, h, label, bg_c, border_c, label_c):
     lane = FancyBboxPatch(
         (x, y), w, h,
@@ -29,7 +28,6 @@ def draw_lane(ax, x, y, w, h, label, bg_c, border_c, label_c):
         ha="left", va="center", fontsize=8.8, fontweight="bold",
         color=label_c, family="DejaVu Sans", zorder=1
     )
-
 
 def draw_box(ax, x, y, w, h, title, lines, edge_c, fill_c, header_c, title_fs=9.3, body_fs=7.9):
     shadow = FancyBboxPatch(
@@ -72,7 +70,6 @@ def draw_box(ax, x, y, w, h, title, lines, edge_c, fill_c, header_c, title_fs=9.
             color="#0F172A", family="DejaVu Sans", zorder=4
         )
 
-
 def draw_arrow(ax, x1, y1, x2, y2, color="#334155", lw=1.9, rad=0.0):
     arr = FancyArrowPatch(
         (x1, y1), (x2, y2),
@@ -81,7 +78,6 @@ def draw_arrow(ax, x1, y1, x2, y2, color="#334155", lw=1.9, rad=0.0):
         linewidth=lw, color=color, zorder=5
     )
     ax.add_patch(arr)
-
 
 def generate_diagram(out_png: Path, out_pdf: Path):
     fig, ax = plt.subplots(figsize=(16.8, 11.2), dpi=300)
@@ -310,7 +306,6 @@ def generate_diagram(out_png: Path, out_pdf: Path):
     plt.close(fig)
     print(f"[PASS] Master Block Diagram PNG -> {out_png} ({out_png.stat().st_size/1024:.1f} KB)")
     print(f"[PASS] Master Block Diagram PDF -> {out_pdf} ({out_pdf.stat().st_size/1024:.1f} KB)")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

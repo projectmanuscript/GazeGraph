@@ -27,7 +27,6 @@ from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 LOBE_NAMES = ["Prefrontal", "Frontal", "Central", "Temporal", "Parietal", "Occipital"]
 BAND_NAMES = ["Delta (1-4 Hz)", "Theta (4-8 Hz)", "Alpha (8-13 Hz)", "Beta (13-30 Hz)", "Gamma (30-45 Hz)"]
 
-
 def set_all_seeds(seed: int):
     random.seed(seed)
     np.random.seed(seed)
@@ -37,7 +36,6 @@ def set_all_seeds(seed: int):
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
 
 def build_anatomical_priors_standalone(ch_names: list, device: torch.device) -> tuple:
     """
@@ -99,7 +97,6 @@ def build_anatomical_priors_standalone(ch_names: list, device: torch.device) -> 
 
     return torch.tensor(region_idx, dtype=torch.long, device=device), torch.tensor(pos_3d, dtype=torch.float32, device=device)
 
-
 def extract_inductive_riemann_features(A_wpli: np.ndarray, A_aec: np.ndarray, region_idx_np: np.ndarray) -> np.ndarray:
     """
     100% Inductive, Zero-Leakage Log-Euclidean Riemannian Tangent-Space features at Identity.
@@ -127,7 +124,6 @@ def extract_inductive_riemann_features(A_wpli: np.ndarray, A_aec: np.ndarray, re
         feats.append(vec.reshape(N_win, -1))
     return np.concatenate(feats, axis=1).astype(np.float32)
 
-
 def build_causal_index_matrix(subs: np.ndarray, y: np.ndarray = None, M: int = 6) -> np.ndarray:
     """
     Vectorized O(N) causal sequence index builder of shape (N_win, M).
@@ -147,7 +143,6 @@ def build_causal_index_matrix(subs: np.ndarray, y: np.ndarray = None, M: int = 6
     t_idx = np.arange(N_win, dtype=np.int64)[:, None]
     return np.maximum(seg_starts[:, None], t_idx + offsets)
 
-
 def tune_threshold_balacc(y_true: np.ndarray, probs: np.ndarray) -> float:
     """Selects decision threshold tau in [0.25, 0.75] maximizing balanced accuracy on inner val."""
     if len(np.unique(y_true)) < 2:
@@ -159,11 +154,9 @@ def tune_threshold_balacc(y_true: np.ndarray, probs: np.ndarray) -> float:
             best_s, best_t = s, float(t)
     return round(best_t, 4)
 
-
 def smooth_bce_with_logits(logits: torch.Tensor, targets: torch.Tensor, pos_weight: torch.Tensor, smoothing: float = 0.05) -> torch.Tensor:
     targets_sm = targets * (1.0 - smoothing) + 0.5 * smoothing
     return F.binary_cross_entropy_with_logits(logits, targets_sm, pos_weight=pos_weight)
-
 
 def symmetric_dropedge(A_eff: torch.Tensor, p: float, training: bool) -> torch.Tensor:
     """Symmetric DropEdge preserving exact undirected graph symmetry (A = A^T)."""
@@ -175,7 +168,6 @@ def symmetric_dropedge(A_eff: torch.Tensor, p: float, training: bool) -> torch.T
     mask_sym = mask_u + mask_u.transpose(-1, -2)
     return (A_eff * mask_sym) / max(1e-4, 1.0 - p)
 
-
 class GradientReversalFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, alpha: float):
@@ -186,10 +178,8 @@ class GradientReversalFn(torch.autograd.Function):
     def backward(ctx, grad_output):
         return grad_output.neg() * ctx.alpha, None
 
-
 def grad_reverse(x: torch.Tensor, alpha: float = 1.0) -> torch.Tensor:
     return GradientReversalFn.apply(x, alpha)
-
 
 class MaskedChebGraphConv(nn.Module):
     """2nd-Order Chebyshev Spectral Graph Convolution with Exact Bad-Channel Isolation."""
@@ -224,7 +214,6 @@ class MaskedChebGraphConv(nn.Module):
 
         out = self.norm((self.drop(out) + X).float()).to(orig_dtype) * m_v_d
         return F.gelu(out) * m_v_d
-
 
 class GazeGraph(nn.Module):
     """Frozen GazeGraph Architecture (No QLoRA/DoRA, Exact Symmetry, Anti-Overfitting Regularization)."""
@@ -395,7 +384,6 @@ class GazeGraph(nn.Module):
             "A_eff": A_eff,
         }
 
-
 class DeepBaselineNet(nn.Module):
     """6 Self-Contained, Node-Masked Deep Baselines (Zero Bad-Channel Leakage)."""
     def __init__(self, arch: str, region_idx: torch.Tensor, node_pos_3d: torch.Tensor, d_in: int = 12, d_h: int = 32):
@@ -496,7 +484,6 @@ class DeepBaselineNet(nn.Module):
             u = H_t.sum(dim=1) / m_v.sum(dim=1, keepdim=True).clamp(min=1.0)
             return self.head(self.drop(u)).reshape(-1)
 
-
 def _split_inner_subjects(subs_tr: np.ndarray, seed: int, val_frac: float = 0.18):
     """Deterministically splits outer training subjects into Inner-Train and Inner-Val subjects."""
     u_subs = np.unique(subs_tr)
@@ -508,7 +495,6 @@ def _split_inner_subjects(subs_tr: np.ndarray, seed: int, val_frac: float = 0.18
     in_tr = ~in_va
     return in_tr, in_va
 
-
 def _scale_fold_nodes(X_fit: np.ndarray, nm_fit: np.ndarray, X_list: list, nm_list: list):
     """Fits per-band per-feature mean/std strictly on active nodes of X_fit -> shape (1, 5, 1, D)."""
     active_x = X_fit.transpose(0, 2, 1, 3)[nm_fit]  # (N_active, 5, D)
@@ -518,7 +504,6 @@ def _scale_fold_nodes(X_fit: np.ndarray, nm_fit: np.ndarray, X_list: list, nm_li
     for X_arr, nm_arr in zip(X_list, nm_list):
         out.append((((X_arr - x_mean) / x_std) * nm_arr[:, None, :, None]).astype(np.float32))
     return out
-
 
 def train_eval_deep_baseline_rigorous(
     arch: str,
@@ -620,7 +605,6 @@ def train_eval_deep_baseline_rigorous(
     if use_amp:
         torch.cuda.empty_cache()
     return probs_te, tau_inner
-
 
 def train_eval_gazegraph_rigorous(
     data: dict,
@@ -841,7 +825,6 @@ def train_eval_gazegraph_rigorous(
         torch.cuda.empty_cache()
     return probs_te, emb_te, tau_inner
 
-
 def run_all_core_unit_tests():
     set_all_seeds(0)
     dev = torch.device("cpu")
@@ -888,7 +871,6 @@ def run_all_core_unit_tests():
         assert d_b < 1e-5, f"{arch} leaked bad channels: {d_b}"
 
     print("[CORE ARCHITECTURE TESTS PASSED] GazeGraph + 6 Deep Baselines: Exact Symmetry, 0.00e+00 Bad-Channel Leak, 0.00e+00 Invalid-ET Leak.")
-
 
 if __name__ == "__main__":
     run_all_core_unit_tests()

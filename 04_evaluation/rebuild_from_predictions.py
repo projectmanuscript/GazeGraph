@@ -36,7 +36,6 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 C_GG = "#003B6F"
 C_OTHER = "#7F8C8D"
 
-
 def detect_columns(df: pd.DataFrame):
     cols = list(df.columns)
     low = {c.lower(): c for c in cols}
@@ -61,7 +60,6 @@ def detect_columns(df: pd.DataFrame):
         "threshold": pick(["threshold", "inner_threshold", "thr", "tau"], ["thresh", "thr"]),
     }
 
-
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -83,7 +81,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
                         method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def find_optimal_threshold(y_arr, p_arr):
     y_arr = np.asarray(y_arr, dtype=int)
     p_arr = np.asarray(p_arr, dtype=float)
@@ -93,7 +90,6 @@ def find_optimal_threshold(y_arr, p_arr):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def compute_inner_fold_preds(df: pd.DataFrame, cm: dict):
     out = df.copy()
@@ -126,7 +122,6 @@ def compute_inner_fold_preds(df: pd.DataFrame, cm: dict):
     out["_thr_src"] = "computed_loso_inner_threshold"
     return out
 
-
 def score_per_subject_seed(df: pd.DataFrame, cm: dict):
     mcol, scol, sdcol = cm["model"], cm["subject"], cm["seed"]
     ycol, pcol = cm["y_true"], cm["y_prob"]
@@ -148,18 +143,15 @@ def score_per_subject_seed(df: pd.DataFrame, cm: dict):
         })
     return pd.DataFrame(rows)
 
-
 def fmt_p(p):
     if pd.isna(p):
         return "--"
     return "$< 0.001$" if p < 0.001 else f"{p:.3f}"
 
-
 def fmt_p_plain(p):
     if pd.isna(p):
         return "--"
     return "< 0.001" if p < 0.001 else f"{p:.3f}"
-
 
 def run_audit(df: pd.DataFrame, cm: dict, pss: pd.DataFrame, out_path: Path):
     mcol, scol, sdcol, wcol, pcol = cm["model"], cm["subject"], cm["seed"], cm["window"], cm["y_prob"]
@@ -208,7 +200,6 @@ def run_audit(df: pd.DataFrame, cm: dict, pss: pd.DataFrame, out_path: Path):
     txt = "\n".join(lines) + "\n"
     out_path.write_text(txt)
     print(txt)
-
 
 def write_latex_tables(main_df, app_df, paired_df, ref, n_sub, out_dir: Path):
     non_ref = main_df[main_df["model"] != ref].copy()
@@ -279,7 +270,6 @@ def write_latex_tables(main_df, app_df, paired_df, ref, n_sub, out_dir: Path):
             atex.append(f"  {esc(r['model'])} & {ba_s} & {au_s} & {r['f1_mean']:.2f} & {r['seed_sd']:.2f} & {r['acc_mean']:.2f} \\\\")
         atex += [r"  \bottomrule", r"  \end{tabular}}", r"\end{table}"]
         (out_dir / "table1_appendix.tex").write_text("\n".join(atex) + "\n")
-
 
 def make_figures(main_df, per_sub_ba, df_raw, cm, ref, out_dir: Path):
     non_ref = main_df[main_df["model"] != ref].sort_values("bal_acc_mean", ascending=True)
@@ -357,7 +347,6 @@ def make_figures(main_df, per_sub_ba, df_raw, cm, ref, out_dir: Path):
     fig.savefig(str(out_dir / "fig_t1_roc.pdf"), bbox_inches="tight", pad_inches=0.04)
     fig.savefig(str(out_dir / "fig_t1_roc.png"), dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -489,7 +478,6 @@ def main():
         }
     (out_dir / "numbers.json").write_text(json.dumps(nums, indent=2))
     print(f"[PASS] All outputs rebuilt cleanly in {out_dir}/")
-
 
 if __name__ == "__main__":
     main()

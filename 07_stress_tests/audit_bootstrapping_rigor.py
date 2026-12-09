@@ -20,9 +20,8 @@ RES = ROOT / "runs" / "benchmark_results"
 PM_PATH = RES / "predictions_master.csv"
 T1_PATH = RES / "table1_main_t1_results.csv"
 
-# ---
 # PART 0: Quick Check of Core Version & v32_gate.log (that scrolled off)
-# ---
+
 print("=== 0. CORE VERSION & GATE LOG STATUS ===")
 core_p = ROOT / "scripts" / "gazegraph_superior_core.py"
 if core_p.exists():
@@ -39,9 +38,8 @@ for lg in ["v32_gate.log", "master_v31_execution.log"]:
     else:
         print(f"  {lg}: NOT RUN YET")
 
-# ---
 # PART 1: Inspect Existing table1_main_t1_results.csv (Nov 20)
-# ---
+
 print("\n=== 1. EXISTING table1_main_t1_results.csv AUDIT ===")
 if T1_PATH.exists():
     t1_old = pd.read_csv(T1_PATH)
@@ -54,9 +52,8 @@ if T1_PATH.exists():
 else:
     print("  table1_main_t1_results.csv NOT FOUND")
 
-# ---
 # PART 2: Independent 6-Point Rigorous Bootstrapping Audit on predictions_master.csv
-# ---
+
 print("\n=== 2. INDEPENDENT 6-POINT BOOTSTRAPPING AUDIT ON predictions_master.csv ===")
 df = pd.read_csv(PM_PATH)
 
@@ -248,9 +245,8 @@ df_hyp = pd.DataFrame(h_rows)
 df_ver.to_csv(RES / "table1_verified_bootstrap_S29.csv", index=False)
 df_hyp.to_csv(RES / "table11_verified_hypothesis_S29.csv", index=False)
 
-# ---
 # PART 3: PASS / FAIL SCORECARD
-# ---
+
 print("\n=== 3. 6-POINT BOOTSTRAPPING RIGOR SCORECARD ===")
 c1 = (len(u_subs) == 29) and (int(df[[y_col, p_col]].isna().sum().sum()) == 0)
 c2 = (max_mc_drift < 0.25)

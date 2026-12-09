@@ -35,7 +35,6 @@ ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]
 BOOT_SEED = 2027
 BANDS = [("delta", 1.0, 4.0), ("theta", 4.0, 8.0), ("alpha", 8.0, 13.0), ("beta", 13.0, 30.0), ("gamma", 30.0, 45.0)]
 
-
 def set_det(seed: int):
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -43,7 +42,6 @@ def set_det(seed: int):
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -64,7 +62,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
     if len(np.unique(y)) < 2:
@@ -77,7 +74,6 @@ def opt_thr_scores(y, scores):
             best_ba, best_t = ba, float(t)
     return best_t
 
-
 def compute_ece(y_true, probs, n_bins=10):
     y, p = np.asarray(y_true, dtype=float), np.clip(np.asarray(probs, dtype=float), 0.0, 1.0)
     bins = np.linspace(0.0, 1.0, n_bins + 1)
@@ -87,7 +83,6 @@ def compute_ece(y_true, probs, n_bins=10):
         if np.any(m):
             ece += (np.sum(m) / len(y)) * abs(float(np.mean(y[m])) - float(np.mean(p[m])))
     return float(ece)
-
 
 def extract_bp_and_wpli_chbmit(X_raw: np.ndarray, fs: float, cache_npz: Path):
     if cache_npz.exists():
@@ -126,7 +121,6 @@ def extract_bp_and_wpli_chbmit(X_raw: np.ndarray, fs: float, cache_npz: Path):
     print(f"[FEAT DONE] Saved {cache_npz} in {time.time() - t0:.1f}s", flush=True)
     return X_bp, X_wpli
 
-
 class CompactEEGNet(nn.Module):
     def __init__(self, n_ch=18, n_t=512, F1=8, D=2, F2=16):
         super().__init__()
@@ -156,7 +150,6 @@ class CompactEEGNet(nn.Module):
     def forward(self, x):
         return self.fc(self._fwd_feat(x)).squeeze(-1)
 
-
 def run_lopo_lr(X: np.ndarray, y: np.ndarray, subs: np.ndarray, model_name: str):
     pats, rows = sorted(np.unique(subs).tolist()), []
     for tp in pats:
@@ -179,7 +172,6 @@ def run_lopo_lr(X: np.ndarray, y: np.ndarray, subs: np.ndarray, model_name: str)
                          "logit": float(te_lg[idx_w]), "threshold": float(tau_r2)})
     print(f"  [DONE] {model_name}", flush=True)
     return pd.DataFrame(rows)
-
 
 def run_lopo_eegnet(X_raw: np.ndarray, y: np.ndarray, subs: np.ndarray, device: torch.device, seeds=(0, 1, 2)):
     pats, rows, t0 = sorted(np.unique(subs).tolist()), [], time.time()
@@ -229,7 +221,6 @@ def run_lopo_eegnet(X_raw: np.ndarray, y: np.ndarray, subs: np.ndarray, device: 
                              "logit": float(te_lg[idx_w]), "threshold": float(tau_r2)})
         print(f"  [EEGNet CHB-MIT] finished seed {sd} ({time.time() - t0:.0f}s)", flush=True)
     return pd.DataFrame(rows)
-
 
 def evaluate_calibration_chbmit(df_m: pd.DataFrame):
     dm = df_m.copy()
@@ -291,7 +282,6 @@ def evaluate_calibration_chbmit(df_m: pd.DataFrame):
         "scope_label": "Window-level, retrospective, partial replication (14 patients; chb21 excluded)",
     }
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -339,7 +329,6 @@ def main():
     df_sum.to_csv(out_dir / "chbmit_calibration_clean_table_v2.csv", index=False)
     print("\n" + "=" * 96 + "\n [PASS CHB-MIT ALL 3 MODELS -- PARTIAL RETROSPECTIVE REPLICATION]\n" + "=" * 96)
     print(df_sum[["model", "n_patients", "R2_inner", "R4_TTA", "gain_R4_minus_R2", "p_wilcoxon_R4_vs_R2", "AUROC", "between_pat_var_share"]].to_string(index=False, float_format=lambda v: f"{v:.3f}"), flush=True)
-
 
 if __name__ == "__main__":
     main()

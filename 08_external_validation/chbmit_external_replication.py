@@ -60,16 +60,13 @@ PATIENTS_DEFAULT = [
     "chb20", "chb21", "chb22", "chb23", "chb24",
 ]
 
-
 def safe_logit(p):
     return sp_logit(np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6))
-
 
 def fmt_p(p):
     if pd.isna(p):
         return "--"
     return "< 0.001" if float(p) < 0.001 else f"{float(p):.3f}"
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -90,7 +87,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def compute_ece(y_true, probs, n_bins=10):
     y, p = np.asarray(y_true, dtype=float), np.clip(np.asarray(probs, dtype=float), 0.0, 1.0)
     bins = np.linspace(0.0, 1.0, n_bins + 1)
@@ -101,7 +97,6 @@ def compute_ece(y_true, probs, n_bins=10):
             ece += (np.sum(m) / len(y)) * abs(float(np.mean(y[m])) - float(np.mean(p[m])))
     return float(ece)
 
-
 def cal_slope_intercept(y_true, logits):
     y = np.asarray(y_true, dtype=int)
     z = np.asarray(logits, dtype=float).reshape(-1, 1)
@@ -109,7 +104,6 @@ def cal_slope_intercept(y_true, logits):
         return np.nan, np.nan
     lr = LogisticRegression(C=1e6, solver="lbfgs", max_iter=1000).fit(z, y)
     return float(lr.coef_[0, 0]), float(lr.intercept_[0])
-
 
 def opt_thr_scores(y, scores):
     y, s = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
@@ -122,7 +116,6 @@ def opt_thr_scores(y, scores):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def download_file_ipv4(rel_path: str, dst: Path, offline: bool = False, retries: int = 2) -> bool:
     if dst.exists() and dst.stat().st_size > 200:
@@ -147,7 +140,6 @@ def download_file_ipv4(rel_path: str, dst: Path, offline: bool = False, retries:
     print(f"  [DL WARN] Could not download {rel_path} (AWS & PhysioNet failed)", flush=True)
     return False
 
-
 def parse_chb_summary(summary_path: Path):
     txt = summary_path.read_text(errors="replace")
     files, cur_f, cur_start = {}, None, None
@@ -165,7 +157,6 @@ def parse_chb_summary(summary_path: Path):
             files.setdefault(cur_f, []).append((cur_start, int(m_e.group(1))))
             cur_start = None
     return files
-
 
 def extract_patient_windows(edf_files_dict: dict, pat: str, cache_dir: Path, max_files: int = 2,
                             offline: bool = False, win_s: float = 4.0, target_sfreq: float = 128.0, neg_ratio: int = 4):
@@ -238,7 +229,6 @@ def extract_patient_windows(edf_files_dict: dict, pat: str, cache_dir: Path, max
         return None
     return {"X_raw": np.stack(X_raw_l), "X_bp": np.stack(X_bp_l), "y": np.array(y_l, dtype=int), "t_sec": np.array(t_l, dtype=float)}
 
-
 def build_or_load_chbmit_cache(cache_dir: Path, max_patients: int = 14, max_files: int = 2, offline: bool = False):
     per_pat_dir = cache_dir / "per_patient_npz"
     per_pat_dir.mkdir(parents=True, exist_ok=True)
@@ -296,7 +286,6 @@ def build_or_load_chbmit_cache(cache_dir: Path, max_patients: int = 14, max_file
     print(f"[PASS DATA] CHB-MIT ready: {len(kept)} patients, {len(ds['y'])} windows ({int(ds['y'].sum())} seizure)", flush=True)
     return ds
 
-
 class CompactEEGNet(nn.Module):
     def __init__(self, n_ch: int = 18, n_t: int = 512, F1: int = 8, D: int = 2, F2: int = 16, dropout: float = 0.3):
         super().__init__()
@@ -316,7 +305,6 @@ class CompactEEGNet(nn.Module):
 
     def forward(self, x):
         return self.head(self.separable(self.depthwise(self.conv1(x))).flatten(1)).squeeze(-1)
-
 
 def run_lopo_models(ds: dict, device: torch.device, epochs: int = 25):
     subs, y = ds["subs"], ds["y"].astype(int)
@@ -428,7 +416,6 @@ def run_lopo_models(ds: dict, device: torch.device, epochs: int = 25):
             torch.cuda.empty_cache()
         print(f"  [DONE] EEGNet LOPO Seed {sd} complete ({time.perf_counter()-t0:.1f}s)", flush=True)
     return pd.DataFrame(pred_rows)
-
 
 def evaluate_chbmit_calibration(pred_df: pd.DataFrame, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -590,7 +577,6 @@ def evaluate_chbmit_calibration(pred_df: pd.DataFrame, out_dir: Path):
     plt.close(fig)
     print(f"[PASS] Saved CHB-MIT figure -> {out_dir / 'fig_chbmit_ranking_vs_deciding.pdf'}", flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -610,7 +596,6 @@ def main():
     pred_df.to_csv(out_dir / "chbmit_predictions_lopo.csv", index=False)
     evaluate_chbmit_calibration(pred_df, out_dir)
     print("[ALL PASS] CHB-MIT External Replication COMPLETE!", flush=True)
-
 
 if __name__ == "__main__":
     main()

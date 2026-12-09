@@ -106,7 +106,6 @@ def compute_total_loss(
     total = l_task + lam_gt * l_gt + lam_adv * l_adv + lam_sp * l_sp + lam_con * l_con
     return total, {"task": l_task.item(), "gt": l_gt.item(), "adv": l_adv.item(), "sp": l_sp.item()}
 
-
 def extract_table11_subject_biomarkers(
     all_u_emb: np.ndarray,
     all_gt_raw55: np.ndarray,
@@ -192,7 +191,6 @@ def extract_table11_subject_biomarkers(
         np.nan_to_num(np.vstack(X_gg_frozen_list), nan=0.0),
         np.nan_to_num(np.vstack(X_gg_mil_list), nan=0.0),
     )
-
 
 def evaluate_table8_t3_complete(
     all_u_emb: np.ndarray,

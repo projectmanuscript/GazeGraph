@@ -30,12 +30,10 @@ warnings.filterwarnings("ignore")
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 BOOT_SEED = 2027
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -55,7 +53,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def run_step8_timing(df: pd.DataFrame, out_dir: Path):
     print("\n" + "=" * 88)
@@ -160,7 +157,6 @@ def run_step8_timing(df: pd.DataFrame, out_dir: Path):
     print("\n--- 8c. Video Block Drift (Mean Logit 1st vs 2nd Half of Video) ---")
     print(vdf.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 
-
 def run_step13_statistics(df: pd.DataFrame, root: Path, out_dir: Path):
     print("\n" + "=" * 88)
     print(" STEP 13: STRICT STATISTICS (SEED=2027, HOLM F1/F2/F3, alpha=0.025, 17 ROWS)")
@@ -255,7 +251,6 @@ def run_step13_statistics(df: pd.DataFrame, root: Path, out_dir: Path):
             print(f"\n--- Step 13 Partial Spearman (df = n - 2 - {k_cov} = {len(tdf)-2-k_cov}, BH-FDR) Top 5 ---")
             print(pdf_out.head(5).to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
-
 def run_step16_who_is_hard(df: pd.DataFrame, root: Path, out_dir: Path):
     print("\n" + "=" * 88)
     print(" STEP 16: WHO IS HARD TO DECODE + SUBJECT VS. MODEL VARIANCE SPLIT")
@@ -334,7 +329,6 @@ def run_step16_who_is_hard(df: pd.DataFrame, root: Path, out_dir: Path):
         print("\n--- Step 16: Associations With Per-Subject GazeGraph BalAcc (BH-FDR) ---")
         print(adf.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -344,7 +338,6 @@ def main():
     run_step8_timing(df, r / "runs" / "v7" / "step8_timing")
     run_step13_statistics(df, r, r / "runs" / "v7" / "step13_statistics")
     run_step16_who_is_hard(df, r, r / "runs" / "v7" / "step16_difficulty")
-
 
 if __name__ == "__main__":
     main()

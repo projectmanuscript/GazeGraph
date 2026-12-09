@@ -85,7 +85,6 @@ FIGURES_22 = [
 
 PAGE_W_IN, PAGE_H_IN = 8.5, 11.0
 
-
 def find_latest_pdf(stem: str) -> Path:
     hits = sorted(V9R.rglob(f"{stem}.pdf"), key=lambda p: p.stat().st_mtime, reverse=True)
     if not hits and (CB_DIR / "08_figures_vector_pdf" / f"{stem}.pdf").exists():
@@ -97,7 +96,6 @@ def find_latest_pdf(stem: str) -> Path:
     if png_hits and (png_hits[0].stat().st_mtime - pdf_p.stat().st_mtime) > 60:
         print(f"  [WARN] {stem}.png is newer than {stem}.pdf -- verify 04_stage4 saved both.")
     return pdf_p
-
 
 def make_cover_page_pdf(items: list[tuple[str, str, Path]]) -> PdfReader:
     fig = plt.figure(figsize=(PAGE_W_IN, PAGE_H_IN))
@@ -143,7 +141,6 @@ def make_cover_page_pdf(items: list[tuple[str, str, Path]]) -> PdfReader:
     buf.seek(0)
     return PdfReader(buf)
 
-
 def make_figure_frame_pdf(fnum: str, title: str, caption: str, page_num: int, total_pages: int) -> PdfReader:
     fig = plt.figure(figsize=(PAGE_W_IN, PAGE_H_IN))
     ax = fig.add_axes([0, 0, 1, 1])
@@ -169,7 +166,6 @@ def make_figure_frame_pdf(fnum: str, title: str, caption: str, page_num: int, to
     plt.close(fig)
     buf.seek(0)
     return PdfReader(buf)
-
 
 def build_vector_pdfs():
     print("-" * 72)
@@ -253,7 +249,6 @@ def build_vector_pdfs():
     print(f"  2. Native-Size Vector Pack (Exact 22 native aspect-ratio vector pages + Bookmarks):")
     print(f"     {OUT_NATIVE} | {len(r_nat.pages)} pages | {OUT_NATIVE.stat().st_size / 1e6:.2f} MB")
     print(f"  [BACKUP] {BAK_DIR / OUT_BOOK.name}")
-
 
 if __name__ == "__main__":
     build_vector_pdfs()

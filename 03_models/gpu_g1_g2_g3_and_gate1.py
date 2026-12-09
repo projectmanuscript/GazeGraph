@@ -40,12 +40,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 BOOT_SEED = 2027
 SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -66,7 +64,6 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def opt_threshold(y, probs):
     y, p = np.asarray(y, dtype=int), np.asarray(probs, dtype=float)
     best_t, best_ba = 0.5, -1.0
@@ -75,7 +72,6 @@ def opt_threshold(y, probs):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def load_canonical_priors(root: Path, ch_names: list, device: torch.device):
     for sc_name in ["run_v6_master_pipeline.py", "v6_fasttrack_worker.py", "unified_gazegraph_core.py", "gazegraph_superior_core.py"]:
@@ -121,7 +117,6 @@ def load_canonical_priors(root: Path, ch_names: list, device: torch.device):
         else: reg[i] = 5
     return torch.tensor(reg, dtype=torch.long, device=device), torch.tensor(pos, dtype=torch.float32, device=device)
 
-
 def build_window_meta(subs, y):
     N = len(y)
     win_idx, t_start = np.zeros(N, dtype=int), np.zeros(N, dtype=float)
@@ -133,7 +128,6 @@ def build_window_meta(subs, y):
             t_start[bi] = np.arange(len(bi)) * 5.0
     return win_idx, t_start
 
-
 def get_canonical_inner_split(subs_tr: np.ndarray, seed: int):
     u_subs = np.unique(subs_tr)
     perm_subs = np.random.default_rng(42).permutation(u_subs)
@@ -141,7 +135,6 @@ def get_canonical_inner_split(subs_tr: np.ndarray, seed: int):
     sub_to_fold = {s: i % n_rot for i, s in enumerate(perm_subs)}
     va_rel = np.array([sub_to_fold[s] == (seed % n_rot) for s in subs_tr])
     return ~va_rel, va_rel
-
 
 def run_eval_with_saved_model(model, X_te_bsa, Aw_te, Aa_te, c_te, cm_te, nm_te, subs_te,
                               M_temporal: int, ablation: str, device: torch.device):
@@ -167,7 +160,6 @@ def run_eval_with_saved_model(model, X_te_bsa, Aw_te, Aa_te, c_te, cm_te, nm_te,
         out = model(X_t[idx_mb], Aw_t[idx_mb], Aa_t[idx_mb], c_t[idx_mb], cm_t[idx_mb], nm_t[idx_mb],
                     seq_idx_t=seq_mb, M_temporal=M_temporal, ablation=ablation, grl_alpha=0.0)
         return out["logit"].float().cpu().numpy()
-
 
 def prepare_variant_data(data_orig: dict, task_name: str):
     import gazegraph_superior_core as ggc
@@ -201,7 +193,6 @@ def prepare_variant_data(data_orig: dict, task_name: str):
         X_inv = ggc.extract_neuro_11ch(d["X_node"], d["A_wpli"], d["A_aec"], d["node_mask"])
         return d, X_inv, "full", "GazeGraph (Connectivity-Only G3)", "g3_connectivity_only"
     raise ValueError(task_name)
-
 
 def run_train_task(task_name: str, data_orig: dict, reg, pos, seeds: list, out_root: Path, device: torch.device, epochs: int = 18):
     import gazegraph_superior_core as ggc
@@ -300,7 +291,6 @@ def run_train_task(task_name: str, data_orig: dict, reg, pos, seeds: list, out_r
         bm, blo, bhi = bca_ci(ps["ba"].values); bm05, _, _ = bca_ci(ps["ba05"].values); am, alo, ahi = bca_ci(ps["au"].values)
         print(f"\n[SUMMARY {task_name.upper()}] {len(all_fs)} folds ({time.perf_counter()-t0_all:.0f}s) -> "
               f"BalAcc(inner)={bm:.2f}% [{blo:.2f}, {bhi:.2f}] | BalAcc(0.5)={bm05:.2f}% | AUROC={am:.4f} [{alo:.4f}, {ahi:.4f}]", flush=True)
-
 
 def run_gate1_destruction_gazegraph(data_orig: dict, reg, pos, out_root: Path, device: torch.device):
     import gazegraph_superior_core as ggc
@@ -460,7 +450,6 @@ def run_gate1_destruction_gazegraph(data_orig: dict, reg, pos, out_root: Path, d
     verdict = "PASS (in [45%, 55%] -> ZERO NON-EEG LEAKAGE!)" if (45.0 <= d1_ba <= 55.0) else "FAIL (>=60% -> INVESTIGATE LEAKAGE PATH!)"
     print(f"\n  >>> [GATE 1 VERDICT] D1 = {d1_ba:.2f}% (AUROC={d1_au:.4f}) -> {verdict} <<<\n", flush=True)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -486,7 +475,6 @@ def main():
             run_train_task(t, data_orig, reg, pos, seeds, out_root, device, epochs=args.epochs)
         elif t == "gate1":
             run_gate1_destruction_gazegraph(data_orig, reg, pos, out_root, device)
-
 
 if __name__ == "__main__":
     main()

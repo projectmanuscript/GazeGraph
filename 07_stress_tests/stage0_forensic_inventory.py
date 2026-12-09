@@ -21,11 +21,9 @@ V7 = ROOT / "runs" / "v7"
 OUT = ROOT / "runs" / "v9_canonical_7776"
 OUT.mkdir(parents=True, exist_ok=True)
 
-
 def norm_sub(v):
     m = re.search(r"(\d+)", str(v))
     return f"sub-{int(m.group(1)):02d}" if m else str(v)
-
 
 def opt_thr_scores(y, s):
     y, s = np.asarray(y, dtype=int), np.asarray(s, dtype=float)
@@ -36,7 +34,6 @@ def opt_thr_scores(y, s):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def main():
     print("-" * 72)
@@ -197,7 +194,6 @@ def main():
         "g1_R6_oracle": float(m_A["R6_oracle"].mean()), "g1_AUROC": float(m_A["AUROC"].mean()),
     }, indent=2))
     print(f"\n[DONE STAGE 0] Report saved -> {(OUT / 'stage0_audit.json').relative_to(ROOT)}")
-
 
 if __name__ == "__main__":
     main()

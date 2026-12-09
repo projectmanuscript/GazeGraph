@@ -31,7 +31,6 @@ import pandas as pd
 N_BOOT = 10_000
 SEED = 2027
 
-
 def stats(x):
     s = np.sort(x)
     return {
@@ -42,7 +41,6 @@ def stats(x):
         "Worst10": s[:10].mean(),
         "N>=90": float((x >= 90).sum()),
     }
-
 
 def boot(df, cols, rng):
     n = len(df)
@@ -56,10 +54,8 @@ def boot(df, cols, rng):
                 out[c][k][b] = v
     return out
 
-
 def fmt(v, lo, hi, d=2):
     return f"{v:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -108,7 +104,6 @@ def main():
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 30)
     print(out.to_string(index=False))
-
 
 if __name__ == "__main__":
     main()

@@ -13,7 +13,6 @@ from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import balanced_accuracy_score
 
-
 def set_all_seeds(seed: int):
     random.seed(seed)
     np.random.seed(seed)
@@ -23,7 +22,6 @@ def set_all_seeds(seed: int):
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
 
 class GradientReversalFn(torch.autograd.Function):
     """Exact Autograd Gradient Reversal Layer (Ganin et al.) for Nuisance-Invariant Embeddings."""
@@ -36,10 +34,8 @@ class GradientReversalFn(torch.autograd.Function):
     def backward(ctx, grad_output):
         return grad_output.neg() * ctx.alpha, None
 
-
 def grad_reverse(x: torch.Tensor, alpha: float = 1.0) -> torch.Tensor:
     return GradientReversalFn.apply(x, alpha)
-
 
 def build_causal_sequences(U_win: torch.Tensor, subs: np.ndarray, y: np.ndarray = None, M: int = 6) -> torch.Tensor:
     """
@@ -63,7 +59,6 @@ def build_causal_sequences(U_win: torch.Tensor, subs: np.ndarray, y: np.ndarray 
             hist_idx = [max(start, t - M + 1 + k) for k in range(M)]
             out[t] = U_win[hist_idx]
     return out
-
 
 class MaskedChebGraphConv(nn.Module):
     """
@@ -98,7 +93,6 @@ class MaskedChebGraphConv(nn.Module):
 
         out = self.norm(out + X) * m_v_4d
         return F.gelu(out) * m_v_4d
-
 
 class GazeGraph(nn.Module):
     """
@@ -336,7 +330,6 @@ class GazeGraph(nn.Module):
             "A_eff": A_eff,
         }
 
-
 def run_mathematical_invariance_unit_tests():
     set_all_seeds(0)
     region_idx = torch.arange(64) % 6
@@ -381,7 +374,6 @@ def run_mathematical_invariance_unit_tests():
         f"Chebyshev K=2 Spectral Filter | 6x6 Gate & 64x64 Adjacency Symmetry: EXACT | "
         f"Bad-Channel Leak: {bad_leak:.2e} | Invalid-ET Leak: {et_leak:.2e}"
     )
-
 
 def train_and_eval_gazegraph_rigorous_fold(
     data: dict,
@@ -546,7 +538,6 @@ def train_and_eval_gazegraph_rigorous_fold(
         emb_te = out_te["emb"].cpu().numpy().astype(np.float32)
 
     return probs_te, emb_te
-
 
 if __name__ == "__main__":
     run_mathematical_invariance_unit_tests()

@@ -35,12 +35,10 @@ sys.path.insert(0, str(ROOT / "v7_pipeline"))
 
 BOOT_SEED = 2027
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
     arr = np.asarray(vals, dtype=float)
@@ -61,13 +59,11 @@ def bca_ci(vals, n_resamples=10000, seed=BOOT_SEED):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return m, float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def import_m10(root: Path):
     spec = importlib.util.spec_from_file_location("m10", str(root / "v7_pipeline" / "10_gpu_g1_g2_g3_and_gate1.py"))
     m10 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m10)
     return m10
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -295,7 +291,6 @@ def main():
     d1_au = float(sdf.loc[sdf["test"] == "D1_eeg_noise_ctx_zero", "auroc"].iloc[0])
     verdict = "PASS (in [45%, 55%] -> ZERO NON-EEG LEAKAGE!)" if (45.0 <= d1_ba <= 55.0) else "CHECK / ALERT!"
     print(f"\n  >>> [GATE 1 VERDICT] D1 = {d1_ba:.2f}% (AUROC={d1_au:.4f}) -> {verdict} <<<\n", flush=True)
-
 
 if __name__ == "__main__":
     main()

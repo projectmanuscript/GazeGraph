@@ -22,12 +22,10 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(os.environ.get("GAZEGRAPH_ROOT", Path(__file__).resolve().parents[1]))
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
@@ -46,7 +44,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return float(np.mean(arr)), float(res.confidence_interval.low), float(res.confidence_interval.high)
 
-
 def inner_fold_threshold(y_tr, p_tr):
     best_t, best_ba = 0.5, -1.0
     for t in np.linspace(0.15, 0.85, 71):
@@ -54,7 +51,6 @@ def inner_fold_threshold(y_tr, p_tr):
         if ba > best_ba:
             best_ba, best_t = ba, float(t)
     return best_t
-
 
 def detect_pred_cols(df: pd.DataFrame):
     cols = list(df.columns)
@@ -64,7 +60,6 @@ def detect_pred_cols(df: pd.DataFrame):
     ycol = next((c for c in cols if c.lower() in ("y_true", "label", "target", "y")), None)
     tcol = next((c for c in cols if any(k in c.lower() for k in ("time", "sec", "onset", "t_start"))), None)
     return mcol, scol, wcol, ycol, tcol
-
 
 def find_participants_files(manifest):
     cands = []
@@ -78,7 +73,6 @@ def find_participants_files(manifest):
                 if "venv" not in p.parts and len(p.relative_to(base).parts) <= 4 and p not in cands:
                     cands.append(p)
     return cands
-
 
 def detect_app_groups(part_candidates):
     for p in part_candidates:
@@ -106,7 +100,6 @@ def detect_app_groups(part_candidates):
                 v_mask = (~g_mask) & pdf[col].notna()
                 return {norm_sub(s) for s in pdf.loc[g_mask, scol]}, {norm_sub(s) for s in pdf.loc[v_mask, scol]}
     return set(), set()
-
 
 def export_timing_and_app_subsets(locked_p: Path, part_candidates, sub_dir: Path):
     sub_dir.mkdir(parents=True, exist_ok=True)
@@ -154,7 +147,6 @@ def export_timing_and_app_subsets(locked_p: Path, part_candidates, sub_dir: Path
             except Exception:
                 pass
 
-
 def run_subset_rescore(rebuild_p: Path, locked_p: Path, subset_csv: Path, out_dir: Path):
     if not subset_csv.exists():
         print(f"[SKIP] Missing subset CSV: {subset_csv}")
@@ -173,7 +165,6 @@ def run_subset_rescore(rebuild_p: Path, locked_p: Path, subset_csv: Path, out_di
     if res.returncode != 0:
         print(f"[WARN] Re-score failed for {subset_csv.name} (continuing safely).")
 
-
 def run_loso_logreg(X, y, subjects, C=1.0):
     uniq = sorted(pd.unique(subjects))
     sub_bas = []
@@ -187,7 +178,6 @@ def run_loso_logreg(X, y, subjects, C=1.0):
         p_te = clf.predict_proba(X[te])[:, 1]
         sub_bas.append(balanced_accuracy_score(y[te], (p_te >= thr).astype(int)) * 100.0)
     return bca_ci(sub_bas)
-
 
 def run_bandpower_controls(bp_csv: Path, out_dir: Path):
     if not bp_csv or not bp_csv.exists():
@@ -234,7 +224,6 @@ def run_bandpower_controls(bp_csv: Path, out_dir: Path):
 
     (out_dir / "bandpower_steps10_11.json").write_text(json.dumps(results, indent=2))
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--matched-csv", type=str, default=str(ROOT / "paper_controls" / "subsets" / "matched.csv"))
@@ -263,7 +252,6 @@ def main():
     bp_p = Path(args.bp_csv) if args.bp_csv else (Path(manifest["bandpower_files"][0]) if manifest.get("bandpower_files") else None)
     run_bandpower_controls(bp_p, ctrl_root)
     print("[PASS] Module 3 v2 finished cleanly!")
-
 
 if __name__ == "__main__":
     main()

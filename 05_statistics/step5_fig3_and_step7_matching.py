@@ -25,7 +25,6 @@ C_GG = "#003B6F"
 C_GREY = "#7F8C8D"
 C_M6 = "#D55E00"
 
-
 def bca_ci(vals, n_resamples=10000, seed=42):
     arr = np.asarray(vals, dtype=float)
     arr = arr[~np.isnan(arr)]
@@ -42,7 +41,6 @@ def bca_ci(vals, n_resamples=10000, seed=42):
     except Exception:
         res = bootstrap((arr,), np.mean, confidence_level=0.95, n_resamples=n_resamples, method="percentile", random_state=rng)
         return float(np.mean(arr)), float(res.confidence_interval.low), float(res.confidence_interval.high)
-
 
 def run_step5_and_fig3(root: Path):
     t1_dir = root / "paper_t1"
@@ -150,7 +148,6 @@ def run_step5_and_fig3(root: Path):
     plt.close(fig)
     print(f"[PASS] Figure 3 saved -> {out_pdf}")
 
-
 def run_step7_matching(root: Path, beh_csv: Path, feature_cols):
     import midl_fixes as mf
     if not beh_csv or not beh_csv.exists():
@@ -201,7 +198,6 @@ def run_step7_matching(root: Path, beh_csv: Path, feature_cols):
         et_rows = t1m[t1m["model"].str.lower().str.contains("eye|et|phys")]
         if not et_rows.empty:
             print(f"[STEP 7 VERIFY] Eye tracking + physiology on matched windows: {float(et_rows.iloc[0]['bal_acc_mean']):.2f}% (target: drops toward ~50%)")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

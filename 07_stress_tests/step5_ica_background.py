@@ -35,12 +35,10 @@ SUBS_29 = [f"sub-{i:02d}" for i in range(1, 31) if i != 6]
 BANDS = [(1.0, 4.0), (4.0, 8.0), (8.0, 13.0), (13.0, 30.0), (30.0, 45.0)]
 REJECT_LABELS = {"eye blink", "muscle artifact", "heart beat", "line noise", "channel noise"}
 
-
 def norm_sub(v):
     s = str(v).strip().lower()
     m = re.search(r"(\d+)", s)
     return f"sub-{int(m.group(1)):02d}" if m else s
-
 
 def find_block_intervals_from_events(ev_path: Path, sfreq: float, n_times: int):
     dur_total = n_times / sfreq
@@ -68,7 +66,6 @@ def find_block_intervals_from_events(ev_path: Path, sfreq: float, n_times: int):
     if ph_seg and vd_seg:
         return (ph_seg[0], ph_seg[0] + 600.0), (vd_seg[0], vd_seg[0] + 300.0)
     return (0.0, min(600.0, dur_total - 300.0)), (max(0.0, dur_total - 300.0), dur_total)
-
 
 def compute_window_features(win_eeg: np.ndarray, sfreq: float, valid_mask: np.ndarray):
     C = win_eeg.shape[0]
@@ -110,7 +107,6 @@ def compute_window_features(win_eeg: np.ndarray, sfreq: float, valid_mask: np.nd
 
     return bp, wpli, aec
 
-
 def extract_subject_windows(raw_clean, ch_order, valid_mask, ph_iv, vd_iv, target_n_ph, target_n_vd):
     sfreq = float(raw_clean.info["sfreq"])
     win_samp, step_samp = int(round(10.0 * sfreq)), int(round(5.0 * sfreq))
@@ -143,7 +139,6 @@ def extract_subject_windows(raw_clean, ch_order, valid_mask, ph_iv, vd_iv, targe
         np.stack(aec_l) if aec_l else np.zeros((0, 5, len(ch_order), len(ch_order)), dtype=np.float16),
         np.array(y_l, dtype=np.int64), np.array(half_l, dtype=np.int64),
     )
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -257,7 +252,6 @@ def main():
                 ch_names=np.array(ch_order),
             )
             print(f"[PASS STEP 5] Built {out_npz} ({len(bp_all)} windows, {len(ys)} subjects)", flush=True)
-
 
 if __name__ == "__main__":
     main()
