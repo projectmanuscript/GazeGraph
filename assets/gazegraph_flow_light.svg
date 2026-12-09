@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-label="GazeGraph Architecture and Test-Time Calibration Pipeline">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .frame { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.4; }
+      .card { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.2; }
+      .card-hi { fill: #eef5ff; stroke: #1d4ed8; stroke-width: 1.5; }
+      .card-b3 { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.8; }
+      .card-side { fill: #fffbeb; stroke: #d97706; stroke-width: 1.4; }
+      .card-cal { fill: #ecfdf5; stroke: #0f766e; stroke-width: 1.5; }
+      .pill { fill: #e2e8f0; }
+      .pill-txt { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 600; fill: #0f172a; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 400; fill: #475569; }
+      .tag-b { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #1d4ed8; letter-spacing: 0.4px; }
+      .tag-o { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #b45309; letter-spacing: 0.4px; }
+      .tag-g { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #0f766e; letter-spacing: 0.4px; }
+      .arrow { stroke: #64748b; stroke-width: 1.75; fill: none; }
+      .arrow-b { stroke: #1d4ed8; stroke-width: 2; fill: none; }
+      .arrow-o { stroke: #d97706; stroke-width: 2; fill: none; }
+      .arrow-g { stroke: #0f766e; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="360" class="bg"/>
+  <rect x="2" y="2" width="1116" height="356" rx="12" class="frame"/>
+
+  <text x="24" y="32" class="hdr">GazeGraph: Multimodal EEG-Gaze Graph Decoding &amp; Test-Time Calibration</text>
+  <text x="24" y="50" class="sub">OpenNeuro ds007537 (n = 29, 5,003 windows, 63-ch extended 10-20) + Tobii Gaze &amp; PPG/GSR | CHB-MIT (n = 14)</text>
+
+  <rect x="854" y="18" width="114" height="22" rx="11" class="pill"/>
+  <text x="911" y="33" text-anchor="middle" class="pill-txt">123,025 params</text>
+  <rect x="976" y="18" width="120" height="22" rx="11" class="pill"/>
+  <text x="1036" y="33" text-anchor="middle" class="pill-txt">R4: 89.7% (+11.9)</text>
+
+  <rect x="24" y="70" width="240" height="124" rx="8" class="card"/>
+  <text x="36" y="90" class="tag-b">A. PROTOCOL (n = 29)</text>
+  <text x="36" y="110" class="title">63-ch Extended 10-20 EEG</text>
+  <text x="36" y="128" class="sub">Phone (10 min): own apps:</text>
+  <text x="36" y="143" class="sub">short video, games, reading</text>
+  <text x="36" y="162" class="sub">Video (5 min): passive viewing</text>
+  <text x="36" y="179" class="sub">10 s win, 5 s step | 250 Hz, 1-45 Hz</text>
+
+  <rect x="24" y="212" width="240" height="126" rx="8" class="card"/>
+  <text x="36" y="232" class="tag-b">B. SPECTRAL &amp; GRAPH INPUTS</text>
+  <text x="36" y="252" class="title">5 Bands + Dual Connectomes</text>
+  <text x="36" y="270" class="sub">Spectral node features (0-5):</text>
+  <text x="36" y="285" class="sub">Delta, Theta, Alpha, Beta, Gamma</text>
+  <text x="36" y="304" class="sub">wPLI &amp; AEC graphs (5x2x63x63)</text>
+  <text x="36" y="321" class="sub">Node summaries (6-9) + context</text>
+
+  <line x1="144" y1="194" x2="144" y2="210" class="arrow" marker-end="url(#arr)"/>
+
+  <rect x="294" y="70" width="448" height="268" rx="8" class="card-hi"/>
+  <text x="308" y="91" class="tag-b">C. GAZEGRAPH ARCHITECTURE (123,025 PARAMS)</text>
+
+  <rect x="308" y="104" width="254" height="48" rx="6" class="card"/>
+  <text x="318" y="120" class="title">1. Normalization</text>
+  <text x="318" y="134" class="sub">per-window spatial-z + band-z.</text>
+  <text x="318" y="147" class="sub">BSA fitted on training folds</text>
+
+  <rect x="308" y="162" width="254" height="44" rx="6" class="card"/>
+  <text x="318" y="179" class="title">2. Spectral-Spatial GNN</text>
+  <text x="318" y="195" class="sub">2x Masked ChebConv + Cross-Band Mixer</text>
+
+  <rect x="308" y="216" width="254" height="48" rx="6" class="card-b3"/>
+  <text x="318" y="234" class="title">3. Attention &amp; Multimodal Fusion</text>
+  <text x="318" y="250" class="sub">Fine + Lobe-Aware Attention (JK skip)</text>
+
+  <rect x="308" y="274" width="254" height="48" rx="6" class="card-cal"/>
+  <text x="318" y="291" class="title">4. Causal Temporal Pooling (M = 3)</text>
+  <text x="318" y="307" class="sub">Past-only | 7.0 ms (B=1), 0.56 ms (B=32)</text>
+
+  <rect x="586" y="152" width="142" height="50" rx="6" class="card-side"/>
+  <text x="596" y="171" class="tag-o">EDGE READOUT</text>
+  <text x="596" y="188" class="sub">Parallel wPLI + AEC</text>
+
+  <rect x="586" y="216" width="142" height="50" rx="6" class="card-side"/>
+  <text x="596" y="235" class="tag-o">CONTEXT GATE</text>
+  <text x="596" y="252" class="sub">Tobii Gaze + PPG/GSR</text>
+
+  <line x1="435" y1="152" x2="435" y2="160" class="arrow-b" marker-end="url(#arr-b)"/>
+  <line x1="435" y1="206" x2="435" y2="214" class="arrow-b" marker-end="url(#arr-b)"/>
+  <line x1="435" y1="264" x2="435" y2="272" class="arrow-b" marker-end="url(#arr-b)"/>
+
+  <path d="M 657 202 L 657 209 L 573 209 L 573 231 L 564 231" class="arrow-o" marker-end="url(#arr-o)"/>
+  <line x1="586" y1="244" x2="564" y2="244" class="arrow-o" marker-end="url(#arr-o)"/>
+
+  <line x1="264" y1="264" x2="292" y2="184" class="arrow-b" marker-end="url(#arr-b)"/>
+
+  <rect x="772" y="70" width="324" height="124" rx="8" class="card"/>
+  <text x="784" y="90" class="sub">SUBJECT SHIFT (59-63% SCORE VARIANCE)</text>
+  <text x="784" y="110" class="title">Within-Person Ranking: 0.948 AUROC</text>
+  <text x="784" y="128" class="sub">29-fold LOPO x 5 seeds vs. 11 baselines</text>
+  <text x="784" y="146" class="sub">Global threshold (R2): 77.8% bal. acc</text>
+  <text x="784" y="164" class="sub">Raw phone/video scores shift to wrong side</text>
+  <text x="784" y="181" class="sub">Pooled AUROC rises 0.868 -&gt; 0.945</text>
+
+  <rect x="772" y="212" width="324" height="126" rx="8" class="card-cal"/>
+  <text x="784" y="232" class="tag-g">D. UNSUPERVISED R4 &amp; STRESS TESTS</text>
+  <text x="784" y="252" class="title">Per-Person Median / IQR (No Labels)</text>
+  <text x="784" y="270" class="tag-g">89.7% Bal. Acc (+11.9 pp) | Brier 0.074</text>
+  <text x="784" y="288" class="sub">Oracle R6: 92.1% | ICA (no gamma): 89.6%</text>
+  <text x="784" y="305" class="sub">Class mix 10-90%: R4 66-91%, 1-min R5 ~87%</text>
+  <text x="784" y="322" class="sub">Causal stream: 76.6% | CHB-MIT (n=14): R5 best</text>
+
+  <path d="M 562 298 L 756 298 L 756 274 L 770 274" class="arrow-g" marker-end="url(#arr-g)"/>
+  <path d="M 756 274 L 756 132 L 770 132" class="arrow" marker-end="url(#arr)"/>
+</svg>
