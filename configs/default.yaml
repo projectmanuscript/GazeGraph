@@ -1,0 +1,44 @@
+# GazeGraph Default Experiment Configuration
+dataset:
+  name: OpenNeuro ds007537
+  participants: 29
+  active_eeg_channels: 63
+  sampling_rate_hz: 250
+  notch_hz: [50.0, 100.0]
+  bandpass_hz: [1.0, 45.0]
+  window_sec: 10.0
+  step_sec: 5.0
+  total_windows: 5003
+features:
+  bands_hz:
+    delta: [1.0, 4.0]
+    theta: [4.0, 8.0]
+    alpha: [8.0, 13.0]
+    beta: [13.0, 30.0]
+    gamma: [30.0, 45.0]
+  spectral_node_features: [0, 1, 2, 3, 4, 5]
+  graph_node_summaries: [6, 7, 8, 9]
+  connectivity_metrics: [wPLI, AEC]
+model:
+  name: GazeGraph
+  parameters: 123025
+  normalization: training_fold_only
+  cheb_layers: 2
+  attention: fine_and_lobe_aware
+  parallel_edge_stream: true
+  context_gate: [tobii_gaze, ppg, gsr]
+  causal_temporal_pooling_M: 3
+evaluation:
+  cv_scheme: leave_one_person_out
+  folds: 29
+  seeds: [42, 43, 44, 45, 46]
+  baselines_count: 11
+  calibration:
+    R2: global_training_threshold
+    R4: per_person_median_iqr_unsupervised
+    R5: one_minute_supervised_few_shot
+    R6: per_person_oracle
+external_validation:
+  dataset: CHB-MIT
+  patients: 14
+  cv_scheme: leave_one_patient_out
