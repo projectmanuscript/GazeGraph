@@ -9,7 +9,7 @@
     <a href="#citation">Citation</a>
   </p>
   <br>
-  <img src="assets/pipeline_overview.svg" alt="GazeGraph Pipeline Overview" width="96%">
+  <img src="assets/gazegraph_flow.svg" alt="GazeGraph Architecture and Calibration Flow" width="100%">
 </div>
 
 <br>
