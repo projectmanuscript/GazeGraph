@@ -3,7 +3,7 @@
 ## 1. Environment Setup
 
 ```bash
-git clone [https://github.com/projectmanuscript/GazeGraph.git](https://github.com/projectmanuscript/GazeGraph.git)
+git clone https://github.com/projectmanuscript/GazeGraph.git
 cd GazeGraph
 python3 -m venv venv
 source venv/bin/activate

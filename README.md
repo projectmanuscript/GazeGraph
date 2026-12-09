@@ -1,6 +1,6 @@
 # GazeGraph
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)]([https://www.python.org/](https://www.python.org/))
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![MNE-Python](https://img.shields.io/badge/MNE--Python-EEG-0D8A7E?style=flat-square)](https://mne.tools/)
 [![OpenNeuro ds007537](https://img.shields.io/badge/Dataset-OpenNeuro%20ds007537-0F2B5B?style=flat-square)](https://openneuro.org/datasets/ds007537)
@@ -46,7 +46,7 @@ GazeGraph models 63-channel scalp EEG across five frequency bands (`delta` to `g
 ## Quick Start
 
 ```bash
-git clone [https://github.com/projectmanuscript/GazeGraph.git](https://github.com/projectmanuscript/GazeGraph.git)
+git clone https://github.com/projectmanuscript/GazeGraph.git
 cd GazeGraph
 python3 -m venv venv
 source venv/bin/activate
