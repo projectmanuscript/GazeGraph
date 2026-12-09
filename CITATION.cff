@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this codebase or evaluation protocol, please cite this work."
+title: "GazeGraph: Multimodal EEG-Gaze Graph Decoding and Test-Time Decision Calibration"
+type: software
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/projectmanuscript/GazeGraph"
+authors:
+  - name: "GazeGraph Authors"
+keywords:
+  - EEG
+  - Graph Neural Networks
+  - Eye Tracking
+  - Test-Time Calibration
+  - OpenNeuro ds007537
+  - CHB-MIT

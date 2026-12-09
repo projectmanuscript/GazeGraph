@@ -5,6 +5,7 @@
     <a href="#overview">Overview</a> |
     <a href="#results">Results</a> |
     <a href="#repository-guide">Repository Guide</a> |
+    <a href="./docs/ARCHITECTURE.md">Architecture</a> |
     <a href="#quick-start">Quick Start</a> |
     <a href="#citation">Citation</a>
   </p>
@@ -131,6 +132,14 @@
     <tr>
       <td><a href="./docs/REPRODUCIBILITY.md"><b>docs/REPRODUCIBILITY.md</b></a></td>
       <td>Dataset download instructions (OpenNeuro ds007537 and CHB-MIT) and hardware notes</td>
+    </tr>
+    <tr>
+      <td><a href="./docs/ARCHITECTURE.md"><b>docs/ARCHITECTURE.md</b></a></td>
+      <td>Tensor shapes, 123,025-parameter layout, causal pooling, and R1 to R6 equations</td>
+    </tr>
+    <tr>
+      <td><a href="./tests/test_invariants.py"><b>tests &amp; Makefile</b></a></td>
+      <td>Automated causal pooling, R4 shift-invariance, and AST checks (<code>make verify</code>)</td>
     </tr>
   </tbody>
 </table>

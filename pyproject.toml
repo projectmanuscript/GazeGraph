@@ -1,0 +1,20 @@
+[project]
+name = "gazegraph"
+version = "1.0.0"
+description = "Multimodal EEG-gaze graph neural network and test-time decision calibration pipeline"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "GazeGraph Authors" }]
+keywords = ["eeg", "graph-neural-networks", "pytorch", "neuroscience", "test-time-adaptation", "openneuro"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
